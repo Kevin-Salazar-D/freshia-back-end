@@ -1,0 +1,28 @@
+#  Freshia Backend
+
+**Versión:** Beta 1.0
+
+Bienvenido al repositorio oficial del backend del proyecto **Freshia**. Este sistema está siendo diseñado bajo una **Arquitectura de Microservicios** para garantizar escalabilidad y un alto rendimiento.
+
+##  Estado Actual del Proyecto
+
+Se ha completado la fase inicial de la infraestructura. Actualmente contamos con:
+
+* **API Gateway:** Configurado y operando como el punto de entrada centralizado para futuras peticiones.
+* **Documentación Interactiva (Swagger):** Implementada y lista para visualizar las rutas de la API de forma gráfica.
+* **Sistema de Monitoreo (Logs):** Registro de eventos en tiempo real con `Pino` y `Morgan`, incluyendo rotación automática de archivos diarios.
+
+## Tecnologías Principales
+
+* **Entorno:** Node.js + Express
+* **Lenguaje:** TypeScript estricto (ES Modules)
+* **Gestor de Paquetes:** pnpm
+* **Herramientas:** Pino, Morgan, Swagger UI
+
+**VERSION** BETA 2.0
+Creado el microservicio de IA y creacion  prinicipal del microservicio del endpoint de analizar objetos
+## Tecnologías Principales
+* **Entorno:** Fast API 
+* **Lenguaje:** Python
+* **Gestor de Paquetes:** pnpm
+* **Herramientas:** Ultralicts, Swagger
