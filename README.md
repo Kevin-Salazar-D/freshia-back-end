@@ -11,6 +11,8 @@ Se ha completado la fase inicial de la infraestructura. Actualmente contamos con
 * **API Gateway:** Configurado y operando como el punto de entrada centralizado para futuras peticiones.
 * **Documentación Interactiva (Swagger):** Implementada y lista para visualizar las rutas de la API de forma gráfica.
 * **Sistema de Monitoreo (Logs):** Registro de eventos en tiempo real con `Pino` y `Morgan`, incluyendo rotación automática de archivos diarios.
+* **Creacion Microservio Autenticacion:** Se creo el servicio de autenticacion.
+* **Conexion por proxy:** Por proxy se conecto el Api Gateway al microservicio de Autenticacion.
 
 ## Tecnologías Principales
 
