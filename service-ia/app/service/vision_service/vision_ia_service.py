@@ -32,7 +32,7 @@ class VisionIaService:
            raise ValueError("La imagen no se pudo leer correctamente por favor, intentelo de nuevo")
         
         #usamos la IA 
-        result = self.model.predict(source=image, conf=0.70, verbose=False )
+        result = self.model.predict(source=image, conf=0.40, verbose=False )
 
         foodDetected = []
         inventaryCount = {}

@@ -1,33 +1,26 @@
-import swaggerJSDoc from "swagger-jsdoc";
 import swaggerUi from "swagger-ui-express";
 import type { Express } from "express";
 import Logger from "./logs.ts";
+import path from "path";
+import YAML from "yamljs";
+import { fileURLToPath } from "url";
 
-// Agregamos las configuraciones
-const swaggerOptions = {
-  definition: {
-    openapi: "3.0.0",
-    info: {
-      title: "API de Freshia",
-      version: "1.0.0",
-      description: "API para el manejo de las demás apis",
-    },
-    servers: [
-      {
-        url: "http://localhost:4000", 
-        description: "Servidor en localhost",
-      },
-    ],
-  },
-  apis: ['./server.ts'],
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const yamlPath = path.resolve(__dirname, '../swagger/swagger.yaml');
+
+const swaggerDocument = YAML.load(yamlPath);
+swaggerDocument.openapi = "3.0.0";
+
+swaggerDocument.info = {
+  title: "API de Freshia",
+  version: "1.0.0",
+  description: "Gestiona usuarios, inventarios y el sistema automatizado de Freshia.",
 };
 
-// Ya que tenemos la estructura la agregamos a la UI
-const swaggerDocs = swaggerJSDoc(swaggerOptions);
-
-
 const setupSwagger = (app: Express) => {
-    app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));
+    app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
     
     Logger.info(`Documentación disponible en http://localhost:4000/api-docs`); 
 }

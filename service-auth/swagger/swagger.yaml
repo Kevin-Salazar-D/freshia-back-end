@@ -1,0 +1,54 @@
+paths:
+  /freshia/auth/CreateAccount:
+    post:
+      summary: Registra un nuevo usuario en Freshia
+      tags: [Autenticación]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  example: "kevin_duarte"
+                firstName:
+                  type: string
+                  example: "Kevin"
+                lastName:
+                  type: string
+                  example: "Duarte"
+                email:
+                  type: string
+                  example: "kevin@example.com"
+                password:
+                  type: string
+                  example: "password123"
+      responses:
+        '201':
+          description: Usuario creado exitosamente
+        '400':
+          description: Error en los datos enviados
+  /freshia/auth/login:
+    post:
+      summary: Inicia sesión en Freshia
+      tags: [Autenticación]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  example: "kevin@example.com"
+                password:
+                  type: string
+                  example: "password123"
+      responses:
+        '200':
+          description: Login exitoso, devuelve el token
+        '401':
+          description: Credenciales incorrectas

@@ -21,12 +21,17 @@ const Logger = pino({
         targets:[
             {
                 target: "pino-pretty",
-                options: { colorize: true }
+                options: 
+                { 
+                    colorize: true ,
+                    translateTime: 'SYS:standard', 
+                }
             },
             {
                 target: "pino/file",
                 options: { destination: filePath, append: true }
-            }
+            },
+           
         ]
     }
     
