@@ -26,3 +26,12 @@ Creado el microservicio de IA y creacion  prinicipal del microservicio del endpo
 * **Lenguaje:** Python
 * **Gestor de Paquetes:** pnpm
 * **Herramientas:** Ultralicts, Swagger
+
+**VERSION** BETA 3.0 20/07/2026
+Creado el microservicio de Autenticacion para la creacion de nuevas cuentas y login
+## Tecnologías Principales
+* **Entorno:** Node JS + Express
+* **Lenguaje:** TypeScript estricto (ES Modules)
+* **Gestor de Paquetes:** pnpm
+* **Herramientas:** Prisma ORM, Swagger UI, Morgan 
+
