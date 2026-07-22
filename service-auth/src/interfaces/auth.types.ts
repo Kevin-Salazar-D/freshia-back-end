@@ -28,6 +28,7 @@ import type { User } from "@prisma/client";
 // Se usa un Omit  para reutilizar la estructura
 type CreateAccount = Omit<User, 'id' | 'suscriptionType' | 'expoPushToken' | 'isActive' | 'createdAt' | 'updatedAt'>;
 
+
 //Loguear  al usuario
 type LoginUser = Pick<User,  'email' | 'password' | 'username'>
 

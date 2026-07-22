@@ -17,7 +17,7 @@ class AuthRouter{
     //metodos
     public initializedRoutes(): void{
         //POST
-        this.router.post("/CreateAccount", this.authController.registerUser);
+        this.router.post("/register", this.authController.registerUser);
         this.router.post("/login", this.authController.login)
     }
 
