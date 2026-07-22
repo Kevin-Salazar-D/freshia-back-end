@@ -39,9 +39,21 @@ app.use(
         Logger.info(`[Gateway] Usuario ha ingresado con ID: ${userId}`);
       }
 
-      // NUEVO: catchamos cuando un usuario actualiza su perfil
+      //  catchamos cuando un usuario actualiza su perfil
       if (req.originalUrl.includes("/update") && proxyRes.statusCode === 200) {
         Logger.info(`[Gateway] Perfil actualizado para el usuario con ID: ${userId}`);
+      }
+
+      //cachamos cuando el usuario borre su ´perfil
+      if (req.originalUrl.includes("/delete") && proxyRes.statusCode === 200) {
+        Logger.info(`[Gateway] Perfil actualizado para el usuario con ID: ${userId}`);
+      }
+
+      // cachamos cuando el usuario borre su perfil
+      if (req.originalUrl.includes("/delete") && proxyRes.statusCode === 200) {
+        // Extraemos el ID dinámico que viene al final de la URL
+        const deletedId = req.originalUrl.split('/').pop(); 
+        Logger.info(`[Gateway] Cuenta desactivada para el usuario con ID: ${deletedId}`);
       }
 
     },

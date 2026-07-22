@@ -43,6 +43,37 @@ class UserController {
       });
     }
   };
+
+  //controlador de borrado logico
+ public deleteUser = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
+    try {
+      
+      const { id } = req.params;
+
+      
+      const deletedUser = await this.userService.deleteUser(id);
+      res.setHeader("X-Freshia-User-Id", id);
+
+
+      res.status(200).json({
+        success: true,
+        deletedUser: deletedUser,
+        message: "La cuenta ha sido desactivada correctamente",
+      });
+      
+    } catch (error: unknown) {
+      
+      if (error instanceof HttpError) {
+        res.status(error.statusCode).json(error.formatErrorJson());
+        return;
+      }
+
+      res.status(500).json({
+        success: false,
+        message: "Error interno del servidor",
+      });
+    }
+  };
 }
 
 export { UserController };

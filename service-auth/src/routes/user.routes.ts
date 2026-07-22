@@ -15,6 +15,7 @@ class UserRouter {
   public initializedRoutes(): void {
     // PATCH /api/users/update
     this.router.patch("/update", this.userController.updateAccount);
+    this.router.patch("/delete/:id", this.userController.deleteUser);
   }
 
   public getRouter(): Router {

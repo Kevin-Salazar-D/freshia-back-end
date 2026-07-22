@@ -36,7 +36,7 @@ type LoginUser = Pick<User,  'email' | 'password' | 'username'>
 type UpdateUser = Partial<Omit<User, 'id' | 'suscriptionType' | 'expoPushToken' | 'isActive'>>;
 
 //borrado inteligente con status
-type DeleteUser = Omit<User, 'isActive'>;
+type DeleteUser = Pick<User, 'isActive'>;
 
 
 //exportamos las interfaces

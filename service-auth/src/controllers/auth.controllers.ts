@@ -16,6 +16,7 @@ class AuthController {
     try {
       // Extraemos los datos del body
       const { username, email, password, firstName, lastName } = req.body;
+      
 
       // Formateamos el objeto
       const cleanData = {
@@ -25,7 +26,6 @@ class AuthController {
         email,
         password,
       };
-
       // Usamos nuestro servicio inyectado para agregar una cuenta
       const newAccount = await this.authService.registerUser(cleanData);
 
