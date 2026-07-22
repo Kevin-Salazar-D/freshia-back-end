@@ -40,3 +40,6 @@ Creado el microservicio de Autenticacion para la creacion de nuevas cuentas y lo
 **VERSION** BETA 3.1 21/07/2026
 Creacion del endpoint de actualizar usuario y separacion de responsabilidades en el microservio de auth
 
+**VERSION** BETA 3.2 22/07/2026
+Creacion del endpoint borrar usuario, borra logicamente un usuario de la db
+

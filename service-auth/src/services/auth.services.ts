@@ -16,6 +16,8 @@ class AuthService {
   }
 
   public async registerUser(data: CreateAccount) {
+
+    console.log("Este es el servicio",data)
     //valdamos que no exista el usuario
     const userExist:boolean = await this.repositoryDB.isEmailOrUsernameTaken(data.email, data.username);
 

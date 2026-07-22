@@ -35,6 +35,9 @@ class AuthRepository {
 
   // verificar disponibilidad para registro (ideal para register)
   public isEmailOrUsernameTaken = async (email: string, username: string): Promise<boolean> => {
+    console.log("este es el email y usernmae", email)
+    console.log("este es el email y usernmae", username)
+
     // hacemos una consulta para verificar si ya existe previamente un username y un correo
     const count = await this.databasePrisma.user.count({
       where: {
