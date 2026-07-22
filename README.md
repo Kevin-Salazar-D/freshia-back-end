@@ -37,3 +37,6 @@ Creado el microservicio de Autenticacion para la creacion de nuevas cuentas y lo
 * **Gestor de Paquetes:** pnpm
 * **Herramientas:** Prisma ORM, Swagger UI, Morgan 
 
+**VERSION** BETA 3.1 21/07/2026
+Creacion del endpoint de actualizar usuario y separacion de responsabilidades en el microservio de auth
+

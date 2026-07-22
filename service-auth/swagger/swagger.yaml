@@ -1,5 +1,5 @@
 paths:
-  /freshia/auth/CreateAccount:
+  /freshia/auth/register:
     post:
       summary: Registra un nuevo usuario en Freshia
       tags: [Autenticación]
@@ -30,6 +30,11 @@ paths:
           description: Usuario creado exitosamente
         '400':
           description: Error en los datos enviados
+        '409':
+          description: Usuario ya registrado (Email o Username ocupado)
+        '500':
+          description: Error interno del servidor
+
   /freshia/auth/login:
     post:
       summary: Inicia sesión en Freshia
@@ -44,11 +49,57 @@ paths:
                 email:
                   type: string
                   example: "kevin@example.com"
+                  description: "Puede ser el email o el username"
+                username:
+                  type: string
+                  example: "kevin_duarte"
                 password:
                   type: string
                   example: "password123"
       responses:
         '200':
-          description: Login exitoso, devuelve el token
+          description: Login exitoso, devuelve los datos del usuario
         '401':
-          description: Credenciales incorrectas
+          description: Credenciales inválidas
+        '404':
+          description: Error, no se encontró la cuenta
+        '500':
+          description: Error interno del servidor
+
+  /freshia/users/update:
+    patch:
+      summary: Actualiza los datos del perfil de un usuario
+      tags: [Usuarios]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                  example: "uuid-del-usuario"
+                  description: "Nota temporal: Se manda en el body hasta implementar JWT"
+                username:
+                  type: string
+                  example: "kevin_duarte_nuevo"
+                firstName:
+                  type: string
+                  example: "Kevin Yahir"
+                lastName:
+                  type: string
+                  example: "Duarte Salazar"
+                email:
+                  type: string
+                  example: "kevin.nuevo@example.com"
+                password:
+                  type: string
+                  example: "nuevaPassword123"
+      responses:
+        '200':
+          description: Datos del usuario han sido actualizados exitosamente
+        '409':
+          description: Email y username ya están registrados. Ingrese otro.
+        '500':
+          description: Error interno del servidor

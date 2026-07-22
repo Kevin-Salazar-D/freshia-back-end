@@ -1,7 +1,7 @@
-import { AuthRepository } from "../repositories/user.respository.js";
+import { AuthRepository } from "../repositories/auth.repository.js";
 import type { CreateAccount, LoginUser } from "../interfaces/auth.types.js";
 import { verifyUser } from "../utils/auth.verify.js";
-import { HttpError } from "../utils/httpp.error.js";
+import { HttpError } from "../utils/http.error.js";
 import bcrypt from "bcrypt";
 
 
@@ -17,9 +17,9 @@ class AuthService {
 
   public async registerUser(data: CreateAccount) {
     //valdamos que no exista el usuario
-    const userExist = await this.repositoryDB.checkUserExists(data.email, data.username);
+    const userExist:boolean = await this.repositoryDB.isEmailOrUsernameTaken(data.email, data.username);
 
-    //si no existe lo validamos
+    //si existe lo validamos
     if (userExist)
       throw new HttpError(409, "Usuario ya registrado. Ingrese otro");
 
@@ -53,6 +53,7 @@ class AuthService {
 
     return user;
   }
+
 }
 
 export{ AuthService }

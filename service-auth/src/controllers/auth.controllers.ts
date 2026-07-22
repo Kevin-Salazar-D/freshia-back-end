@@ -1,10 +1,9 @@
 // Este archivo son los controladores de la API
 import type { Request, Response } from "express";
 import type { AuthService } from "../services/auth.services.js";
-import { HttpError } from "../utils/httpp.error.js";
+import { HttpError } from "../utils/http.error.js";
 
 class AuthController {
-
   // Atributos para el controlador
   private authService: AuthService;
 
@@ -31,7 +30,7 @@ class AuthController {
       const newAccount = await this.authService.registerUser(cleanData);
 
       //mandamos el ID para registrarlo en los LOGS
-      res.setHeader('X-Freshia-User-Id', newAccount.id);
+      res.setHeader("X-Freshia-User-Id", newAccount.id);
 
       res.status(201).json({
         success: true,
@@ -67,14 +66,13 @@ class AuthController {
 
       //ingresamos a la cuenta
       const loginUser = await this.authService.login(cleanData);
-      res.setHeader('X-Freshia-User-Id', loginUser.id);
+      res.setHeader("X-Freshia-User-Id", loginUser.id);
 
       res.status(200).json({
         success: true,
         message: "Has entrado correctamente a tu cuenta",
         user: loginUser,
       });
-
     } catch (error: unknown) {
       if (error instanceof HttpError) {
         res.status(error.statusCode).json(error.formatErrorJson());
@@ -89,4 +87,4 @@ class AuthController {
   };
 }
 
-export{ AuthController }
+export { AuthController };
