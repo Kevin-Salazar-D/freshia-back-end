@@ -15,7 +15,7 @@ class AuthController {
   public registerUser = async (req: Request, res: Response): Promise<void> => {
     try {
       // Extraemos los datos del body
-      const { username, email, password, firstName, lastName } = req.body;
+      const { username, email, password, firstName, lastName, phoneNumber } = req.body;
       
 
       // Formateamos el objeto
@@ -25,18 +25,22 @@ class AuthController {
         lastName,
         email,
         password,
+        phoneNumber
       };
       // Usamos nuestro servicio inyectado para agregar una cuenta
-      const newAccount = await this.authService.registerUser(cleanData);
+     const { newUser, token } = await this.authService.registerUser(cleanData);
 
       //mandamos el ID para registrarlo en los LOGS
-      res.setHeader("X-Freshia-User-Id", newAccount.id);
+      res.setHeader("X-Freshia-User-Id", newUser.id);
 
+      //devolvemos el token
       res.status(201).json({
         success: true,
         message: "Cuenta creada correctamente",
-        userId: newAccount.id,
+        userId: newUser.id,
+        toke: token
       });
+
     } catch (error: unknown) {
       // Capturamos el error ya previsto
       if (error instanceof HttpError) {
@@ -65,13 +69,14 @@ class AuthController {
       };
 
       //ingresamos a la cuenta
-      const loginUser = await this.authService.login(cleanData);
-      res.setHeader("X-Freshia-User-Id", loginUser.id);
+      const {user, token} = await this.authService.login(cleanData);
+      res.setHeader("X-Freshia-User-Id", user.id);
 
       res.status(200).json({
         success: true,
         message: "Has entrado correctamente a tu cuenta",
-        user: loginUser,
+        user: user,
+        token: token
       });
     } catch (error: unknown) {
       if (error instanceof HttpError) {

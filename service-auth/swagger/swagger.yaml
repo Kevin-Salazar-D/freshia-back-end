@@ -1,3 +1,10 @@
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
 paths:
   /freshia/auth/register:
     post:
@@ -25,9 +32,12 @@ paths:
                 password:
                   type: string
                   example: "password123"
+                phoneNumber:
+                  type: string
+                  example: "3312345678"
       responses:
         '201':
-          description: Usuario creado exitosamente
+          description: Usuario creado exitosamente (Devuelve datos y Token)
         '400':
           description: Error en los datos enviados
         '409':
@@ -58,7 +68,7 @@ paths:
                   example: "password123"
       responses:
         '200':
-          description: Login exitoso, devuelve los datos del usuario
+          description: Login exitoso, devuelve los datos del usuario y el token JWT
         '401':
           description: Credenciales inválidas
         '404':
@@ -70,6 +80,8 @@ paths:
     patch:
       summary: Actualiza los datos del perfil de un usuario
       tags: [Usuarios]
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -77,10 +89,6 @@ paths:
             schema:
               type: object
               properties:
-                id:
-                  type: string
-                  example: "uuid-del-usuario"
-                  description: "Nota temporal: Se manda en el body hasta implementar JWT"
                 username:
                   type: string
                   example: "kevin_duarte_nuevo"
@@ -96,28 +104,30 @@ paths:
                 password:
                   type: string
                   example: "nuevaPassword123"
+                phoneNumber:
+                  type: string
+                  example: "3312345678"
       responses:
         '200':
           description: Datos del usuario han sido actualizados exitosamente
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
         '409':
           description: Email y username ya están registrados. Ingrese otro.
         '500':
           description: Error interno del servidor
 
-  /freshia/users/delete/{id}:
+  /freshia/users/delete:
     patch:
       summary: Desactiva la cuenta de un usuario (Borrado lógico)
       tags: [Usuarios]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-          description: El ID único del usuario a desactivar
+      security:
+        - bearerAuth: []
       responses:
         '200':
           description: La cuenta ha sido desactivada correctamente
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
         '404':
           description: Error, cuenta no encontrada
         '409':

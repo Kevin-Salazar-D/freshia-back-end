@@ -56,7 +56,7 @@ class UserRepository {
   }
 
   // verificar disponibilidad para actualizar perfil
-  public isDataTakenByAnotherUser = async (userID: string, email: string, username: string): Promise<boolean> => {
+  public isDataTakenByAnotherUser = async (userID: string, email?: string, username?: string): Promise<boolean> => {
     const orConditions = [];
 
     if (email) orConditions.push({ email: email });

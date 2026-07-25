@@ -2,6 +2,7 @@ import { AuthRepository } from "../repositories/auth.repository.js";
 import type { CreateAccount, LoginUser } from "../interfaces/auth.types.js";
 import { verifyUser } from "../utils/auth.verify.js";
 import { HttpError } from "../utils/http.error.js";
+import { generateTokenSesion } from "../utils/auth.generateToken.js";
 import bcrypt from "bcrypt";
 
 
@@ -17,7 +18,6 @@ class AuthService {
 
   public async registerUser(data: CreateAccount) {
 
-    console.log("Este es el servicio",data)
     //valdamos que no exista el usuario
     const userExist:boolean = await this.repositoryDB.isEmailOrUsernameTaken(data.email, data.username);
 
@@ -36,7 +36,21 @@ class AuthService {
 
     //creamos la cuenta
     const newUser = await this.repositoryDB.createAccount(dataToSave)
-    return newUser;
+
+    //formateamos el objeto de token
+    const dataToken = {
+        id: newUser.id,
+        username: newUser.username,
+        email: newUser.email,
+        suscriptionType: newUser.suscriptionType 
+    };
+
+    const token = generateTokenSesion(dataToken);
+
+    return {
+      newUser,
+      token
+    }
   }
 
   public async login(data: LoginUser) {
@@ -53,7 +67,21 @@ class AuthService {
       throw new HttpError(401, "Credenciales inválidas");
     }
 
-    return user;
+    //formateamos el objeto para que lo pueda leer la funcion del token
+   const dataToken = {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        suscriptionType: user.suscriptionType 
+    };
+
+    //crear el token de autorizacion
+    const token = generateTokenSesion(dataToken)
+
+    return {
+      user,
+      token
+    };
   }
 
 }
