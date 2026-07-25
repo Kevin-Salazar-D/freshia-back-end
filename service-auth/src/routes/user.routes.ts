@@ -1,6 +1,6 @@
 import { Router } from "express";
 import type { UserController } from "../controllers/user.controllers.js";
-
+import { verifyTokenAuthorization } from "../middlewares/auth.middleware.js";
 class UserRouter {
   
   private userController: UserController;
@@ -14,8 +14,18 @@ class UserRouter {
 
   public initializedRoutes(): void {
     // PATCH /api/users/update
-    this.router.patch("/update", this.userController.updateAccount);
-    this.router.patch("/delete/:id", this.userController.deleteUser);
+    //usamos el miiddelwere
+  
+    this.router.patch(
+      "/update",
+      verifyTokenAuthorization,
+      this.userController.updateAccount);
+    
+    
+    this.router.patch(
+      "/delete", 
+      verifyTokenAuthorization,
+      this.userController.deleteUser);
   }
 
   public getRouter(): Router {

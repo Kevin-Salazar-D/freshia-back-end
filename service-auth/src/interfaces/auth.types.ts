@@ -1,6 +1,7 @@
 //INTERFAZ DESDE PRISMA
 import type { User } from "@prisma/client";
-
+import jwt from "jsonwebtoken";
+import type { Request } from "express";
 // TIPADO PARA EL REQUEST DE LAS PETICIONES DEL SERVIDOR 
 
 // Interfaz principal de la entidad Usuario
@@ -38,13 +39,33 @@ type UpdateUser = Partial<Omit<User, 'id' | 'suscriptionType' | 'expoPushToken' 
 //borrado inteligente con status
 type DeleteUser = Pick<User, 'isActive'>;
 
+type SesionUser = Pick<User,  'id' | 'username' | 'email' | 'suscriptionType'>
 
+//creammos una interfaz para obtener el Token
+interface TokenPayload {
+    id_user: string;
+    username_user: string;
+    email_user: string;
+    suscription_type: string;
+    iat?: number; // generado por JWT
+    exp?: number; // generado por JWT
+}
+
+//creamos una interfaz que ereda de la interfaz de NODE para ingresar nuestro propio payload del token
+interface AuthRequest extends Request{
+    user?: TokenPayload;
+}
 //exportamos las interfaces
 export type { 
     User, 
     CreateAccount, 
     LoginUser, 
     UpdateUser, 
-    DeleteUser 
+    DeleteUser, 
+    SesionUser,
+    AuthRequest,
+    TokenPayload
 };
+
+
 

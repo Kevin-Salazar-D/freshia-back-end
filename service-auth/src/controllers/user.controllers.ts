@@ -1,6 +1,7 @@
-import type { Request, Response } from "express";
+import type { Response } from "express";
 import type { UserService } from "../services/user.services.js";
 import { HttpError } from "../utils/http.error.js";
+import type{ AuthRequest } from "../interfaces/auth.types.js";
 
 class UserController {
   private userService: UserService;
@@ -9,20 +10,28 @@ class UserController {
     this.userService = userService;
   }
 
-  public updateAccount = async (req: Request, res: Response): Promise<void> => {
+  public updateAccount = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
    
-      const { id, username, email, password, firstName, lastName } = req.body;
+      const { username, email, password, firstName, lastName, phoneNumber } = req.body;
 
+       if (!req.user) {
+        throw new HttpError(401, "Error de autenticación. Usuario no encontrado en la petición.");
+      }
+
+      //obtenemos el id del User por su token
+      const idUser = req.user.id_user;
+      
       const cleanData = {
         username,
         email,
         password,
         firstName,
         lastName,
+        phoneNumber
       };
 
-      const updateUser = await this.userService.updateUser(id, cleanData);
+      const updateUser = await this.userService.updateUser(idUser, cleanData);
 
       res.setHeader("X-Freshia-User-Id", updateUser.id);
 
@@ -45,14 +54,16 @@ class UserController {
   };
 
   //controlador de borrado logico
- public deleteUser = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
+ public deleteUser = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
       
-      const { id } = req.params;
-
+      if (!req.user) {
+        throw new HttpError(401, "Error de autenticación. Usuario no encontrado en la petición.");
+      }
       
-      const deletedUser = await this.userService.deleteUser(id);
-      res.setHeader("X-Freshia-User-Id", id);
+      const userID = req.user.id_user;      
+      const deletedUser = await this.userService.deleteUser(userID);
+      res.setHeader("X-Freshia-User-Id", userID);
 
 
       res.status(200).json({

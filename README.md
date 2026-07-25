@@ -43,3 +43,9 @@ Creacion del endpoint de actualizar usuario y separacion de responsabilidades en
 **VERSION** BETA 3.2 22/07/2026
 Creacion del endpoint borrar usuario, borra logicamente un usuario de la db
 
+**VERSION** BETA 3.5 24/07/2026
+Implementación de sistema de seguridad y autenticación con JSON Web Tokens (JWT).
+- Creación de middleware para proteger rutas privadas (Actualizar y Eliminar cuenta).
+- Refactorización de endpoints para extraer el ID de usuario directamente del token, previniendo vulnerabilidades de seguridad (IDOR).
+- Actualización de la documentación Swagger (Microservicio y API Gateway) integrando el esquema de seguridad Bearer Auth.
+
