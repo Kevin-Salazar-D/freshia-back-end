@@ -1,5 +1,5 @@
 import { AuthRepository } from "../repositories/auth.repository.js";
-import type { CreateAccount, LoginUser } from "../interfaces/auth.types.js";
+import type { CreateAccount, LoginUser, CheckSesion } from "../interfaces/auth.types.js";
 import { verifyUser } from "../utils/auth.verify.js";
 import { HttpError } from "../utils/http.error.js";
 import { generateTokenSesion } from "../utils/auth.generateToken.js";
@@ -82,6 +82,25 @@ class AuthService {
       user,
       token
     };
+  }
+
+  //hacer el metodo de la funciion obtener datos de perfil
+  public async getProfileUser(id: string): Promise<CheckSesion> {
+    
+    // Validamos si llegó el ID
+    if (!id) {
+       throw new HttpError(400, "Se requiere un ID de usuario válido");
+    }
+
+    // Usamos el repositorio para traer los datos del usuario
+    const getDataUser = await this.repositoryDB.getProfileUser(id);
+
+    // Si el usuario fue eliminado de la BD pero su token seguía vivo, lanzamos 404
+    if (!getDataUser) {
+        throw new HttpError(404, "Usuario no encontrado en el sistema");
+    }
+
+    return getDataUser;
   }
 
 }

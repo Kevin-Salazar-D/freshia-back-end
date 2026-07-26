@@ -1,5 +1,6 @@
 import { Router } from "express";
 import type { AuthController } from "../controllers/auth.controllers.js";
+import { verifyTokenAuthorization } from "../middlewares/auth.middleware.js";
 
 class AuthRouter{
 
@@ -19,6 +20,13 @@ class AuthRouter{
         //POST
         this.router.post("/register", this.authController.registerUser);
         this.router.post("/login", this.authController.login)
+
+        //GET
+        this.router.get(
+            "/me",
+            verifyTokenAuthorization,
+            this.authController.getProfileUser
+        )
     }
 
     //METODOS ACCESSORES

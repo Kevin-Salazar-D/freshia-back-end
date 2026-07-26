@@ -49,3 +49,7 @@ Implementación de sistema de seguridad y autenticación con JSON Web Tokens (JW
 - Refactorización de endpoints para extraer el ID de usuario directamente del token, previniendo vulnerabilidades de seguridad (IDOR).
 - Actualización de la documentación Swagger (Microservicio y API Gateway) integrando el esquema de seguridad Bearer Auth.
 
+**VERSION** BETA 3.6 25/07/2026
+Implementación de funcion obtener perfil.
+- Se creo una funcion para obtener los datos del perfil del usuario.
+

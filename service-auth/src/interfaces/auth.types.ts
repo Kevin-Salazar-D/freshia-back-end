@@ -39,7 +39,11 @@ type UpdateUser = Partial<Omit<User, 'id' | 'suscriptionType' | 'expoPushToken' 
 //borrado inteligente con status
 type DeleteUser = Pick<User, 'isActive'>;
 
+//Interfaz para firmar el token JWT
 type SesionUser = Pick<User,  'id' | 'username' | 'email' | 'suscriptionType'>
+
+//Interfaz para checar la sesion del usuario
+type CheckSesion = Omit<User,  'password' | 'expoPushToken' | 'isActive'| 'createdAt' | 'updatedAt'>
 
 //creammos una interfaz para obtener el Token
 interface TokenPayload {
@@ -63,6 +67,7 @@ export type {
     UpdateUser, 
     DeleteUser, 
     SesionUser,
+    CheckSesion,
     AuthRequest,
     TokenPayload
 };
