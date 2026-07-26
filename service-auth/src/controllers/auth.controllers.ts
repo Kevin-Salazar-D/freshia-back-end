@@ -1,6 +1,7 @@
 // Este archivo son los controladores de la API
 import type { Request, Response } from "express";
 import type { AuthService } from "../services/auth.services.js";
+import type { AuthRequest } from "../interfaces/auth.types.js";
 import { HttpError } from "../utils/http.error.js";
 
 class AuthController {
@@ -15,8 +16,8 @@ class AuthController {
   public registerUser = async (req: Request, res: Response): Promise<void> => {
     try {
       // Extraemos los datos del body
-      const { username, email, password, firstName, lastName, phoneNumber } = req.body;
-      
+      const { username, email, password, firstName, lastName, phoneNumber } =
+        req.body;
 
       // Formateamos el objeto
       const cleanData = {
@@ -25,10 +26,10 @@ class AuthController {
         lastName,
         email,
         password,
-        phoneNumber
+        phoneNumber,
       };
       // Usamos nuestro servicio inyectado para agregar una cuenta
-     const { newUser, token } = await this.authService.registerUser(cleanData);
+      const { newUser, token } = await this.authService.registerUser(cleanData);
 
       //mandamos el ID para registrarlo en los LOGS
       res.setHeader("X-Freshia-User-Id", newUser.id);
@@ -37,10 +38,9 @@ class AuthController {
       res.status(201).json({
         success: true,
         message: "Cuenta creada correctamente",
-        userId: newUser.id,
-        toke: token
+        user: newUser,
+        token: token,
       });
-
     } catch (error: unknown) {
       // Capturamos el error ya previsto
       if (error instanceof HttpError) {
@@ -69,16 +69,49 @@ class AuthController {
       };
 
       //ingresamos a la cuenta
-      const {user, token} = await this.authService.login(cleanData);
+      const { user, token } = await this.authService.login(cleanData);
       res.setHeader("X-Freshia-User-Id", user.id);
 
       res.status(200).json({
         success: true,
         message: "Has entrado correctamente a tu cuenta",
         user: user,
-        token: token
+        token: token,
       });
     } catch (error: unknown) {
+      if (error instanceof HttpError) {
+        res.status(error.statusCode).json(error.formatErrorJson());
+        return;
+      }
+
+      res.status(500).json({
+        message: "Error interno del servidor",
+        success: false,
+      });
+    }
+  };
+
+  //Funcion para obtener los datos del perfil
+  public getProfileUser = async (req: AuthRequest, res: Response): Promise<void> => {
+    try {
+      if (!req.user) 
+         throw new HttpError(401, "Error de autenticación. Usuario no encontrado en la petición.",);
+      
+      //obtenemos el ID pór el JWT
+      const userID = req.user.id_user;
+
+      //obtenemos los datos del usuario
+      const getProfile = await this.authService.getProfileUser(userID);
+      res.setHeader("X-Freshia-User-Id", userID);
+ 
+       res.status(200).json({
+        success: true,
+        message: "Datos del usuario",
+        user: getProfile,
+      });
+
+    } catch (error) {
+
       if (error instanceof HttpError) {
         res.status(error.statusCode).json(error.formatErrorJson());
         return;
