@@ -3,6 +3,7 @@ import type {
   User,
   CreateAccount,
   CheckSesion,
+  DataUnique
 } from "../interfaces/auth.types.js";
 
 class AuthRepository {
@@ -73,6 +74,21 @@ class AuthRepository {
 
     return count > 0;
   };
+
+  //funcion para vlaidar que los datos no se dupliquen
+  public dataUnique = async(data: DataUnique): Promise<boolean>=>{
+
+    //trasformamos el objeto data a un arreglo
+   const conditions = Object.entries(data).map(([key, value]) => ({ [key]: value }));
+
+   const verifyData = await this.databasePrisma.user.findFirst({
+        where: {
+            OR: conditions
+        }
+    });
+
+    return verifyData !=null;
+  }
 }
 
 export { AuthRepository };

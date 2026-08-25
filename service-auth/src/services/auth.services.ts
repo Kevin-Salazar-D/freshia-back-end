@@ -1,43 +1,46 @@
 import { AuthRepository } from "../repositories/auth.repository.js";
-import type { CreateAccount, LoginUser, CheckSesion } from "../interfaces/auth.types.js";
+import type { CreateAccount, LoginUser, CheckSesion, DataUnique } from "../interfaces/auth.types.js";
 import { verifyUser } from "../utils/auth.verify.js";
 import { HttpError } from "../utils/http.error.js";
 import { generateTokenSesion } from "../utils/auth.generateToken.js";
 import bcrypt from "bcrypt";
 
-
 class AuthService {
     
-  //declaracion del atributo del repositorio
+  // declaracion del atributo del repositorio
   private repositoryDB: AuthRepository;
 
-  //constructor para inyectar la dependencia
+  // constructor para inyectar la dependencia
   constructor(authRepository: AuthRepository){
     this.repositoryDB = authRepository;
   }
 
   public async registerUser(data: CreateAccount) {
 
-    //valdamos que no exista el usuario
-    const userExist:boolean = await this.repositoryDB.isEmailOrUsernameTaken(data.email, data.username);
+    const isDuplicate = await this.dataUnique({ 
+        email: data.email, 
+        username: data.username, 
+        phoneNumber: data.phoneNumber 
+    });
 
-    //si existe lo validamos
-    if (userExist)
-      throw new HttpError(409, "Usuario ya registrado. Ingrese otro");
+    // Si existe algún dato repetido, detenemos el flujo y lanzamos el error
+    if (isDuplicate) {
+      throw new HttpError(409, "El usuario, correo o teléfono ya se encuentran registrados. Intente con otros.");
+    }
 
     const saltHash: string = await bcrypt.genSalt(10);
     const passHash: string = await bcrypt.hash(data.password, saltHash);
      
-    //formateamos el objeto con la contraseña encriptada
-    const dataToSave ={
+    // formateamos el objeto con la contraseña encriptada
+    const dataToSave = {
         ...data,
         password: passHash
     }
 
-    //creamos la cuenta
+    // creamos la cuenta
     const newUser = await this.repositoryDB.createAccount(dataToSave)
 
-    //formateamos el objeto de token
+    // formateamos el objeto de token
     const dataToken = {
         id: newUser.id,
         username: newUser.username,
@@ -57,25 +60,24 @@ class AuthService {
     // Verificamos si el usuario existe
     const user = await this.repositoryDB.checkUserExists(data.email, data.username);
 
-    //validamos si se encontro el usuario
+    // validamos si se encontro el usuario
     if (!user) throw new HttpError(404,"Error no se encontro la cuenta intente de nuevo");
     
-
     const accessUser = await verifyUser(user, data.email, data.password);
 
     if (!accessUser) {
       throw new HttpError(401, "Credenciales inválidas");
     }
 
-    //formateamos el objeto para que lo pueda leer la funcion del token
-   const dataToken = {
+    // formateamos el objeto para que lo pueda leer la funcion del token
+    const dataToken = {
         id: user.id,
         username: user.username,
         email: user.email,
         suscriptionType: user.suscriptionType 
     };
 
-    //crear el token de autorizacion
+    // crear el token de autorizacion
     const token = generateTokenSesion(dataToken)
 
     return {
@@ -84,7 +86,7 @@ class AuthService {
     };
   }
 
-  //hacer el metodo de la funciion obtener datos de perfil
+  // hacer el metodo de la funciion obtener datos de perfil
   public async getProfileUser(id: string): Promise<CheckSesion> {
     
     // Validamos si llegó el ID
@@ -103,6 +105,25 @@ class AuthService {
     return getDataUser;
   }
 
+  // funcion para verifcar que los datos no sean duplicados
+  public async dataUnique(data: DataUnique): Promise<boolean> {
+
+    
+    const cleanData = Object.fromEntries(
+        Object.entries(data).filter(([_, value]) => value !== undefined)
+    );
+    
+    // Verificamos si el objeto tiene al menos una propiedad con valor
+    const hasData = Object.keys(cleanData).length > 0; 
+
+    if (!hasData) {
+        throw new HttpError(400, "Datos vacíos, intente de nuevo");
+    }
+    // usamos nuestro repositorio
+    const verifyDataUnique = await this.repositoryDB.dataUnique(data);
+
+    return verifyDataUnique;
+  }
 }
 
-export{ AuthService }
+export { AuthService }
