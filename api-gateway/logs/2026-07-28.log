@@ -1,0 +1,3 @@
+{"level":30,"time":1785253251710,"pid":22572,"hostname":"Kevin","msg":"Documentación disponible en http://localhost:4000/api-docs"}
+{"level":30,"time":1785253251716,"pid":22572,"hostname":"Kevin","msg":" API Gateway de Freshia arrancando en http://localhost:4000"}
+{"level":30,"time":1785259788767,"pid":22572,"hostname":"Kevin","msg":"[Gateway] Usuario creado con ID: efb5dec6-8d22-4779-9d39-d67041bf70f6"}

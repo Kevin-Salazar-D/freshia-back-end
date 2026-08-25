@@ -20,7 +20,7 @@ class AuthRouter{
         //POST
         this.router.post("/register", this.authController.registerUser);
         this.router.post("/login", this.authController.login)
-
+        this.router.post("/check-availability", this.authController.dataUnique);
         //GET
         this.router.get(
             "/me",

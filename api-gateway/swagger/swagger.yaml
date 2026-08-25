@@ -76,6 +76,36 @@ paths:
         '500':
           description: Error interno del servidor
 
+  # 🌟 NUEVO ENDPOINT: Verificar disponibilidad de datos
+  /freshia/auth/check-availability:
+    post:
+      summary: Verifica si un email, username o teléfono ya está en uso
+      tags: [Autenticación]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  example: "kevin@example.com"
+                username:
+                  type: string
+                  example: "kevin_duarte"
+                phoneNumber:
+                  type: string
+                  example: "3312345678"
+              description: "Envía al menos uno de los campos para verificar su disponibilidad en la base de datos."
+      responses:
+        '200':
+          description: Validación completada. El status indicará 'true' si está ocupado o 'false' si está disponible.
+        '400':
+          description: Error, datos vacíos. Se debe enviar al menos un campo.
+        '500':
+          description: Error interno del servidor
+
   /freshia/auth/me:
     get:
       summary: Obtiene los datos del perfil del usuario actualmente logueado

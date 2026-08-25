@@ -1,7 +1,7 @@
 // Este archivo son los controladores de la API
 import type { Request, Response } from "express";
 import type { AuthService } from "../services/auth.services.js";
-import type { AuthRequest } from "../interfaces/auth.types.js";
+import type { AuthRequest, DataUnique } from "../interfaces/auth.types.js";
 import { HttpError } from "../utils/http.error.js";
 
 class AuthController {
@@ -95,7 +95,7 @@ class AuthController {
   public getProfileUser = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
       if (!req.user) 
-         throw new HttpError(401, "Error de autenticación. Usuario no encontrado en la petición.",);
+         throw new HttpError(401, "Error de autenticación. Usuario no encontrado en la petición.");
       
       //obtenemos el ID pór el JWT
       const userID = req.user.id_user;
@@ -112,6 +112,38 @@ class AuthController {
 
     } catch (error) {
 
+      if (error instanceof HttpError) {
+        res.status(error.statusCode).json(error.formatErrorJson());
+        return;
+      }
+
+      res.status(500).json({
+        message: "Error interno del servidor",
+        success: false,
+      });
+    }
+  };
+
+ public dataUnique = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { email, phoneNumber, username } = req.body;
+
+      //declaramos la interfaz para ingresar los datoa en clean data
+      const cleanData:DataUnique  = {
+        email,
+        phoneNumber,
+        username
+      };
+   
+      const verify = await this.authService.dataUnique(cleanData);
+
+      res.status(200).json({
+        success: true,
+        message: verify ? "Estos datos ya están en uso" : "Datos disponibles",
+        status: verify
+      });
+
+    } catch (error) {
       if (error instanceof HttpError) {
         res.status(error.statusCode).json(error.formatErrorJson());
         return;

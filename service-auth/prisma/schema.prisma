@@ -15,7 +15,7 @@ model User {
   lastName String @map("last_name") @db.VarChar(50)
   email String @unique @db.VarChar(255)
   password String @db.VarChar(255)
-  phoneNumber String? @map("phone_number") @db.VarChar(20)
+  phoneNumber String? @unique @map("phone_number") @db.VarChar(20)
   suscriptionType String @default("free") @map("suscription_type") @db.VarChar(20)
   expoPushToken String? @map("expo_push_token")
   isActive Boolean @default(true) @map("is_active")

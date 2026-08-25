@@ -40,12 +40,14 @@ type UpdateUser = Partial<Omit<User, 'id' | 'suscriptionType' | 'expoPushToken' 
 type DeleteUser = Pick<User, 'isActive'>;
 
 //Interfaz para firmar el token JWT
-type SesionUser = Pick<User,  'id' | 'username' | 'email' | 'suscriptionType'>
+type SesionUser = Pick<User,  'id' | 'username' | 'email' | 'suscriptionType'>;
 
 //Interfaz para checar la sesion del usuario
-type CheckSesion = Omit<User,  'password' | 'expoPushToken' | 'isActive'| 'createdAt' | 'updatedAt'>
+type CheckSesion = Omit<User,  'password' | 'expoPushToken' | 'isActive'| 'createdAt' | 'updatedAt'>;
 
-//creammos una interfaz para obtener el Token
+//interfa para validar los 3 campos unicos, telefono, email y username
+type DataUnique = Partial<Pick<User, "username" | "email" | "phoneNumber">>;
+
 interface TokenPayload {
     id_user: string;
     username_user: string;
@@ -69,7 +71,8 @@ export type {
     SesionUser,
     CheckSesion,
     AuthRequest,
-    TokenPayload
+    TokenPayload,
+    DataUnique
 };
 
 

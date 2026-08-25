@@ -53,3 +53,7 @@ Implementación de sistema de seguridad y autenticación con JSON Web Tokens (JW
 Implementación de funcion obtener perfil.
 - Se creo una funcion para obtener los datos del perfil del usuario.
 
+**VERSION** BETA 3.7 25/08/2026
+Implementación del endpoint dataUnique.
+- Se creo esa funcion para validar que los datos unico como email. phoneNumber y username no se repitan y el usuario no agrege repetidos
+
