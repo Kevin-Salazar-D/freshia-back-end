@@ -21,39 +21,41 @@ Se ha completado la fase inicial de la infraestructura. Actualmente contamos con
 * **Gestor de Paquetes:** pnpm
 * **Herramientas:** Pino, Morgan, Swagger UI
 
-**VERSION** BETA 2.0
-Creado el microservicio de IA y creacion  prinicipal del microservicio del endpoint de analizar objetos
-## Tecnologías Principales
-* **Entorno:** Fast API 
-* **Lenguaje:** Python
-* **Gestor de Paquetes:** pnpm
-* **Herramientas:** Ultralicts, Swagger
+### **[BETA 4.0]** - 28/08/2026
+**Lanzamiento del Microservicio de Inventario**
+* **Inicialización:** Creación y configuración base del nuevo microservicio independiente para el manejo del inventario.
+* **Modelado de Base de Datos:** Diseño e implementación del esquema con Prisma incluyendo las tablas: `Category`, `UserProduct`, `MasterProduct` y `StorageLocation`.
+* **CRUD de Categorías:** Implementación completa de los endpoints para la entidad `Category` (Crear, Obtener, Actualizar y Eliminar).
 
-**VERSION** BETA 3.0 20/07/2026
-Creado el microservicio de Autenticacion para la creacion de nuevas cuentas y login
-## Tecnologías Principales
-* **Entorno:** Node JS + Express
-* **Lenguaje:** TypeScript estricto (ES Modules)
-* **Gestor de Paquetes:** pnpm
-* **Herramientas:** Prisma ORM, Swagger UI, Morgan 
+### **[BETA 3.7]** - 25/08/2026
+**Validación de Datos Únicos**
+* **Nuevo Endpoint (`check-availability`):** Se implementó una función para validar en tiempo real la disponibilidad de datos únicos (`email`, `phoneNumber` y `username`). Esto previene colisiones y evita que los usuarios registren información duplicada en el sistema.
 
-**VERSION** BETA 3.1 21/07/2026
-Creacion del endpoint de actualizar usuario y separacion de responsabilidades en el microservio de auth
+### **[BETA 3.6]** - 25/07/2026
+**Gestión de Perfil de Usuario**
+* **Endpoint de Perfil (`/me`):** Desarrollo e implementación de la función para consultar y recuperar los datos del perfil del usuario autenticado de forma segura.
 
-**VERSION** BETA 3.2 22/07/2026
-Creacion del endpoint borrar usuario, borra logicamente un usuario de la db
+### **[BETA 3.5]** - 24/07/2026
+**Sistema de Seguridad y Autenticación (JWT)**
+* **Middleware de Protección:** Creación de middleware para validar JSON Web Tokens y proteger rutas privadas (Actualizar y Eliminar cuenta).
+* **Prevención de Vulnerabilidades (IDOR):** Refactorización de endpoints para extraer el ID de usuario directamente del token en lugar de los parámetros, mejorando la seguridad.
+* **Documentación Swagger:** Actualización de la documentación (Microservicio y API Gateway) integrando el esquema de seguridad *Bearer Auth*.
 
-**VERSION** BETA 3.5 24/07/2026
-Implementación de sistema de seguridad y autenticación con JSON Web Tokens (JWT).
-- Creación de middleware para proteger rutas privadas (Actualizar y Eliminar cuenta).
-- Refactorización de endpoints para extraer el ID de usuario directamente del token, previniendo vulnerabilidades de seguridad (IDOR).
-- Actualización de la documentación Swagger (Microservicio y API Gateway) integrando el esquema de seguridad Bearer Auth.
+### **[BETA 3.2]** - 22/07/2026
+**Baja de Usuarios (Borrado Lógico)**
+* **Endpoint de Eliminación:** Creación de la funcionalidad para desactivar cuentas de usuario mediante un borrado lógico en la base de datos, preservando la integridad referencial y el historial.
 
-**VERSION** BETA 3.6 25/07/2026
-Implementación de funcion obtener perfil.
-- Se creo una funcion para obtener los datos del perfil del usuario.
+### **[BETA 3.1]** - 21/07/2026
+**Actualización de Perfil y Arquitectura**
+* **Endpoint de Actualización:** Creación del servicio para permitir a los usuarios modificar sus datos personales.
+* **Refactorización:** Separación de responsabilidades en la arquitectura del microservicio de autenticación (Controladores, Servicios, Repositorios) para mejorar la mantenibilidad del código.
 
-**VERSION** BETA 3.7 25/08/2026
-Implementación del endpoint dataUnique.
-- Se creo esa funcion para validar que los datos unico como email. phoneNumber y username no se repitan y el usuario no agrege repetidos
+### **[BETA 3.0]** - 20/07/2026
+**Lanzamiento del Microservicio de Identidad (Auth)**
+* **Gestión de Cuentas:** Implementación central del microservicio de autenticación, habilitando el registro de nuevas cuentas y el inicio de sesión seguro (`login`).
+* **Stack Tecnológico:** Configurado sobre Node.js + Express, utilizando TypeScript estricto (ES Modules), pnpm, Prisma ORM, Morgan para logs y Swagger UI para documentación.
 
+### **[BETA 2.0]**
+**Lanzamiento del Microservicio de Inteligencia Artificial**
+* **Visión Artificial:** Creación e inicialización del microservicio de IA, desarrollando el endpoint principal encargado de analizar y detectar objetos (alimentos) a través de imágenes.
+* **Stack Tecnológico:** Configurado sobre FastAPI y Python, utilizando pnpm como gestor, Ultralytics (YOLO) para el procesamiento de modelos de visión, y Swagger para la documentación de la API.
