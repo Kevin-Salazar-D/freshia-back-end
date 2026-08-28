@@ -182,3 +182,106 @@ paths:
           description: La cuenta ya se encuentra desactivada
         '500':
           description: Error interno del servidor
+
+  # =========================================================
+  # 🌟 NUEVOS ENDPOINTS: Inventario - Categorías
+  # =========================================================
+  /freshia/inventory/category:
+    get:
+      summary: Obtiene todas las categorías del inventario
+      tags: [Categorías]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de categorías obtenida correctamente
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
+        '500':
+          description: Error interno del servidor
+
+    post:
+      summary: Crea una nueva categoría
+      tags: [Categorías]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: "Frutas Frescas"
+      responses:
+        '201':
+          description: Categoría creada exitosamente
+        '400':
+          description: Error, no se proporcionó un nombre para la categoría
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
+        '409':
+          description: Categoría repetida, el nombre ya está en uso
+        '500':
+          description: Error interno del servidor
+
+    put:
+      summary: Actualiza el nombre de una categoría existente
+      tags: [Categorías]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                  description: El UUID de la categoría
+                  example: "a1b2c3d4-e5f6-7890-1234-56789abcdef0"
+                name:
+                  type: string
+                  description: El nuevo nombre de la categoría
+                  example: "Frutas y Vegetales"
+      responses:
+        '200':
+          description: Categoría actualizada exitosamente
+        '400':
+          description: Error, falta el ID o el nuevo nombre
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
+        '404':
+          description: La categoría que intentas actualizar no existe
+        '409':
+          description: Categoría repetida, el nuevo nombre ya está en uso
+        '500':
+          description: Error interno del servidor
+
+  /freshia/inventory/category/{id}:
+    delete:
+      summary: Elimina una categoría
+      tags: [Categorías]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: UUID de la categoría a eliminar
+      responses:
+        '200':
+          description: Categoría eliminada correctamente
+        '400':
+          description: El formato del ID proporcionado no es válido
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
+        '404':
+          description: La categoría que intentas borrar no existe o ya fue borrada
+        '500':
+          description: Error interno del servidor

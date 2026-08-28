@@ -1,4 +1,4 @@
-import "dotenv/config"
+import "dotenv/config";
 import express from 'express';
 import morgan from 'morgan';
 import cors from "cors";
@@ -14,62 +14,80 @@ const PORT = process.env.PORT_API_GATEWAY || 4000;
 app.use(morgan("dev"));  
 app.use(cors());   
 
-// Rutas del microservicio de Identidad (Auth y Users)
-// Le pasamos un arreglo con ambas rutas base
+// =========================================================
+// 1. MICROSERVICIO DE IDENTIDAD (Auth y Users) -> PUERTO 4001
+// =========================================================
 app.use(
   ['/freshia/auth', '/freshia/users'],
-  // creamos el tunel
   createProxyMiddleware({
-    target: 'http://localhost:4001',
+    target: process.env.AUTH_SERVICE_URL || 'http://localhost:4001',
     changeOrigin: true,
-
-    // aqui obtenemos la respuesta que nos de el servidor
     onProxyRes: (proxyRes, req, res) => {
-
-      // OBTENEMOS EL ID del usuario creado o logueado 
       const userId = proxyRes.headers['x-freshia-user-id'];
 
-      // catchamos cuando se crea una cuenta
       if (req.originalUrl.includes("/register") && proxyRes.statusCode === 201) {
-        Logger.info(`[Gateway] Usuario creado con ID: ${userId}`);
+        Logger.info(`[Gateway Auth] Usuario creado con ID: ${userId}`);
       }
 
-      // catchamos cuando un usuario se loggea
       if (req.originalUrl.includes("/login") && proxyRes.statusCode === 200) {
-        Logger.info(`[Gateway] Usuario ha ingresado con ID: ${userId}`);
+        Logger.info(`[Gateway Auth] Usuario ha ingresado con ID: ${userId}`);
       }
 
-      //  catchamos cuando un usuario actualiza su perfil
       if (req.originalUrl.includes("/update") && proxyRes.statusCode === 200) {
-        Logger.info(`[Gateway] Perfil actualizado para el usuario con ID: ${userId}`);
+        Logger.info(`[Gateway Auth] Perfil actualizado para el usuario con ID: ${userId}`);
       }
 
-      //cachamos cuando el usuario borre su ´perfil
+      // Corregido: Solo un bloque delete con la extracción dinámica
       if (req.originalUrl.includes("/delete") && proxyRes.statusCode === 200) {
-        Logger.info(`[Gateway] Perfil actualizado para el usuario con ID: ${userId}`);
-      }
-
-      // cachamos cuando el usuario borre su perfil
-      if (req.originalUrl.includes("/delete") && proxyRes.statusCode === 200) {
-        // Extraemos el ID dinámico que viene al final de la URL
         const deletedId = req.originalUrl.split('/').pop(); 
-        Logger.info(`[Gateway] Cuenta desactivada para el usuario con ID: ${deletedId}`);
+        Logger.info(`[Gateway Auth] Cuenta desactivada para el usuario con ID: ${deletedId}`);
       }
-
     },
-
     onError: (error, req, res) => {
-      // si hay un error lo catchamos
-      Logger.error(`[Proxy Error] ${error.message}`);
-      res.status(502).json({ message: "Servicio no disponible" });
+      Logger.error(`[Proxy Auth Error] ${error.message}`);
+      res.status(502).json({ message: "Servicio de Autenticación no disponible" });
     }
   })
 );
 
-// agregamos el setupSwagger
+// =========================================================
+// 2. MICROSERVICIO DE INVENTARIO (Categorías) -> PUERTO 4002
+// =========================================================
+app.use(
+  ['/freshia/inventory'],
+  createProxyMiddleware({
+    target: process.env.INVENTORY_SERVICE_URL || 'http://localhost:4002', // Asegúrate de que corra en el 4002
+    changeOrigin: true,
+    onProxyRes: (proxyRes, req, res) => {
+      
+      // CREATE: Cachamos la creación (en tu controller le dejaste x-freshia-user-id a la cabecera)
+      if (req.method === 'POST' && req.originalUrl.includes("/category") && proxyRes.statusCode === 201) {
+        const categoryId = proxyRes.headers['X-Freshia-create-category']; 
+        Logger.info(`[Gateway Inventory] Categoría creada con ID: ${categoryId}`);
+      }
+
+      // UPDATE: Cachamos la actualización
+      if (req.method === 'PUT' && req.originalUrl.includes("/category") && proxyRes.statusCode === 200) {
+        const categoryId = proxyRes.headers['x-freshia-update-category'];
+        Logger.info(`[Gateway Inventory] Categoría actualizada con ID: ${categoryId}`);
+      }
+
+      // DELETE: Cachamos la eliminación (mandaste el nombre en la cabecera)
+      if (req.method === 'DELETE' && req.originalUrl.includes("/category") && proxyRes.statusCode === 200) {
+        const categoryName = proxyRes.headers['x-freshia-delete-category'];
+        Logger.info(`[Gateway Inventory] Categoría eliminada: ${categoryName}`);
+      }
+    },
+    onError: (error, req, res) => {
+      Logger.error(`[Proxy Inventory Error] ${error.message}`);
+      res.status(502).json({ message: "Servicio de Inventario no disponible" });
+    }
+  })
+);
+
+// Agregamos el setupSwagger
 setupSwagger(app);
 
-
 app.listen(PORT, () => {
-  Logger.info(` API Gateway de Freshia arrancando en http://localhost:${PORT}`); 
+  Logger.info(`🚀 API Gateway de Freshia arrancando en http://localhost:${PORT}`); 
 });
