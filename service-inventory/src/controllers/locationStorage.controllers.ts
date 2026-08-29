@@ -1,6 +1,8 @@
 import type { Request, Response } from "express";
 import type LocationStorageService from "../services/locationStorage.services.js";
 import { HttpError } from "../utils/http.error.js";
+import type { AuthRequest } from "../interfaces/inventory.interfaces.js";
+
 import handlePrismaError from "../utils/prisma.error.js";
 
 class LocationStorageController {
@@ -11,10 +13,14 @@ class LocationStorageController {
     this.locationStorageService = locationStorageService;
   }
 
-  public createLocationStorage = async (req: Request, res: Response): Promise<void> => {
+  public createLocationStorage = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-      // Extraemos name y userID directamente del body
-      const { name, userID } = req.body;
+      if (!req.user) {
+        throw new HttpError(401, "Error de autenticación. Usuario no encontrado en la petición.");
+      }
+      
+      const userID = req.user.id_user; 
+      const { name } = req.body;
       
       const cleanData = { name, userID };
       const newLocation = await this.locationStorageService.createLocationStorage(cleanData);
@@ -39,10 +45,14 @@ class LocationStorageController {
     }
   };
 
-  public updateLocationStorage = async (req: Request, res: Response): Promise<void> => {
+  public updateLocationStorage = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-      // Extraemos id, name y userID del body
-      const { id, name, userID } = req.body;
+       if (!req.user) {
+        throw new HttpError(401, "Error de autenticación. Usuario no encontrado en la petición.");
+      }
+      
+      const userID = req.user.id_user; 
+      const { id, name } = req.body;
       
       const cleanData = { name, userID };
       
@@ -72,12 +82,15 @@ class LocationStorageController {
     }
   };
 
-  public deleteLocationStorage = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
+  public deleteLocationStorage = async (req: AuthRequest<{ id: string }>, res: Response): Promise<void> => {
     try {
-      const { id } = req.params;
-      // Extraemos userID del body para poder hacer la prueba
-      const { userID } = req.body;
+      if (!req.user) {
+        throw new HttpError(401, "Error de autenticación. Usuario no encontrado en la petición.");
+      }
       
+      const userID = req.user.id_user; 
+      const { id } = req.params;
+  
       await this.locationStorageService.deleteLocationStorage(id, userID);
 
       res.setHeader("X-Freshia-delete-location", id);
@@ -102,10 +115,14 @@ class LocationStorageController {
     }
   };
 
-  public getLocationStorage = async (req: Request, res: Response): Promise<void> => {
+  public getLocationStorage = async (req: AuthRequest , res: Response): Promise<void> => {
     try {
       // Extraemos userID del body para esta rama temporal
-      const { userID } = req.body;
+     if (!req.user) {
+        throw new HttpError(401, "Error de autenticación. Usuario no encontrado en la petición.");
+      }
+      
+      const userID = req.user.id_user; 
 
       const location = await this.locationStorageService.getLocationStorage(userID);
       

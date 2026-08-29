@@ -1,5 +1,6 @@
 import { Router } from "express";
 import type LocationStorageController from "../controllers/locationStorage.controllers.js";
+import { verifyTokenAuthorization } from "../middlewares/auth.inventory.middlewer.js";
 // Importamos tu middleware de autenticación
 
 class LocationStorageRouter {
@@ -14,7 +15,7 @@ class LocationStorageRouter {
   }
 
   public initializeRoutes(): void {
-   
+    this.router.use(verifyTokenAuthorization);
     this.router.post(
       "/",
       this.locationStorageController.createLocationStorage

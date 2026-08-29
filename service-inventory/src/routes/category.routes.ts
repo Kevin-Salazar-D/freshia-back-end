@@ -1,5 +1,6 @@
 import { Router } from "express";
 import type CategoryController from "../controllers/category.controllers.js";
+import { verifyTokenAuthorization } from "../middlewares/auth.inventory.middlewer.js"; 
 
 class CategoryRouter {
   private categoryController: CategoryController;
@@ -13,6 +14,8 @@ class CategoryRouter {
   }
 
   public initializeRoutes(): void {
+    //inyectamos el Token para proteger las rutass
+    this.router.use(verifyTokenAuthorization);
     // Crear categoría
     this.router.post(
       "/",

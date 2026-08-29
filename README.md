@@ -21,6 +21,13 @@ Se ha completado la fase inicial de la infraestructura. Actualmente contamos con
 * **Gestor de Paquetes:** pnpm
 * **Herramientas:** Pino, Morgan, Swagger UI
 
+### **[BETA 4.2.2]** - 29/08/2026
+**Módulo de Locaciones y Seguridad JWT en Inventario**
+* **Sistema de Seguridady autenticacion:** Implementación de validación de tokens JWT en el microservicio de Inventario, protegiendo todos los endpoints de Categorías y Locaciones y asegurando el aislamiento de datos por usuario (`userID`).
+* **Módulo de Locaciones Personalizadas (Storage Locations):** Creación del flujo completo (Controlador, Servicio y Repositorio) que permite a cada usuario crear y gestionar sus propias locaciones físicas. Esto brinda un mayor nivel de personalización y organización para el almacenamiento de sus productos. Se integraron consultas optimizadas con `updateMany` y soporte para borrado lógico.
+* **Actualización del API Gateway:** Configuración del proxy para interceptar y registrar métricas y logs precisos del nuevo módulo de locaciones.
+* **Documentación Segura:** Actualización del esquema YAML en Swagger para requerir *Bearer Auth* en los nuevos módulos.
+
 ### **[BETA 4.0]** - 28/08/2026
 **Lanzamiento del Microservicio de Inventario**
 * **Inicialización:** Creación y configuración base del nuevo microservicio independiente para el manejo del inventario.
