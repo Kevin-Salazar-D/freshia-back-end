@@ -25,9 +25,13 @@ model Category {
 
 model LocationStorage {
   id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name String  @unique @db.VarChar(50)
+  name String @db.VarChar(50)
+  userID String @map("user_id") @db.Uuid
+  status Boolean @default(true)
   productUsers ProductUser[] 
 
+  @@unique([name, userID]) 
+  
   @@map("location_storage")
   @@schema("inventory")
 }
