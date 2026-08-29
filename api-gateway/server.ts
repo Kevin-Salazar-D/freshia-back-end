@@ -37,7 +37,6 @@ app.use(
         Logger.info(`[Gateway Auth] Perfil actualizado para el usuario con ID: ${userId}`);
       }
 
-      // Corregido: Solo un bloque delete con la extracción dinámica
       if (req.originalUrl.includes("/delete") && proxyRes.statusCode === 200) {
         const deletedId = req.originalUrl.split('/').pop(); 
         Logger.info(`[Gateway Auth] Cuenta desactivada para el usuario con ID: ${deletedId}`);
@@ -51,31 +50,45 @@ app.use(
 );
 
 // =========================================================
-// 2. MICROSERVICIO DE INVENTARIO (Categorías) -> PUERTO 4002
+// 2. MICROSERVICIO DE INVENTARIO (Categorías y Locaciones) -> PUERTO 4002
 // =========================================================
 app.use(
   ['/freshia/inventory'],
   createProxyMiddleware({
-    target: process.env.INVENTORY_SERVICE_URL || 'http://localhost:4002', // Asegúrate de que corra en el 4002
+    target: process.env.INVENTORY_SERVICE_URL || 'http://localhost:4002',
     changeOrigin: true,
     onProxyRes: (proxyRes, req, res) => {
       
-      // CREATE: Cachamos la creación (en tu controller le dejaste x-freshia-user-id a la cabecera)
+      // --- CATEGORÍAS ---
       if (req.method === 'POST' && req.originalUrl.includes("/category") && proxyRes.statusCode === 201) {
-        const categoryId = proxyRes.headers['X-Freshia-create-category']; 
+        const categoryId = proxyRes.headers['x-freshia-create-category']; 
         Logger.info(`[Gateway Inventory] Categoría creada con ID: ${categoryId}`);
       }
 
-      // UPDATE: Cachamos la actualización
       if (req.method === 'PUT' && req.originalUrl.includes("/category") && proxyRes.statusCode === 200) {
         const categoryId = proxyRes.headers['x-freshia-update-category'];
         Logger.info(`[Gateway Inventory] Categoría actualizada con ID: ${categoryId}`);
       }
 
-      // DELETE: Cachamos la eliminación (mandaste el nombre en la cabecera)
       if (req.method === 'DELETE' && req.originalUrl.includes("/category") && proxyRes.statusCode === 200) {
         const categoryName = proxyRes.headers['x-freshia-delete-category'];
         Logger.info(`[Gateway Inventory] Categoría eliminada: ${categoryName}`);
+      }
+
+      // --- LOCACIONES (STORAGE LOCATIONS) ---
+      if (req.method === 'POST' && req.originalUrl.includes("/location-storage") && proxyRes.statusCode === 201) {
+        const locationId = proxyRes.headers['x-freshia-location-id'];
+        Logger.info(`[Gateway Inventory] Locación creada con ID: ${locationId}`);
+      }
+
+      if (req.method === 'PUT' && req.originalUrl.includes("/location-storage") && proxyRes.statusCode === 200) {
+        const locationId = proxyRes.headers['x-freshia-update-location'];
+        Logger.info(`[Gateway Inventory] Locación actualizada con ID: ${locationId}`);
+      }
+
+      if (req.method === 'DELETE' && req.originalUrl.includes("/location-storage") && proxyRes.statusCode === 200) {
+        const locationId = proxyRes.headers['x-freshia-delete-location'];
+        Logger.info(`[Gateway Inventory] Locación eliminada con ID: ${locationId}`);
       }
     },
     onError: (error, req, res) => {
