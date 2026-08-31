@@ -1,11 +1,26 @@
+import { Prisma } from "@prisma/client";
 import type{ Category } from "@prisma/client";
 import type { LocationStorage } from "@prisma/client";
+import type { InventoryProduct } from "@prisma/client";
 import type { Request } from "express";
 
-//creamos las interfaces de categorias
+//-----creamos las interfaces de categorias
 type CategoryInterfaz = Omit<Category, "id">;
+
+//-----interfaces de locationStorage
 type LocationStorageInterfaz = Omit<LocationStorage, "id" | "status">;
 
+//-----interfaces de InventoryProduct
+type InventoryProductInterfaz = Omit<InventoryProduct, "id" |"status">
+type UpdateInventoryProduct = Partial<Omit<InventoryProduct, "status"|"id">>;
+// asi para hacer un join entre inventario y categoria
+type InventoryProductWithCategory = Prisma.InventoryProductGetPayload<{
+    include: {
+        category: {
+            select: { name: true }
+        }
+    }
+}>;
 
 interface TokenPayload {
     id_user: string;
@@ -24,6 +39,10 @@ export type{
     CategoryInterfaz,
     LocationStorageInterfaz,
     LocationStorage,
+    InventoryProduct,
+    InventoryProductInterfaz,
+    UpdateInventoryProduct,
+    InventoryProductWithCategory,
     TokenPayload,
     AuthRequest
 }

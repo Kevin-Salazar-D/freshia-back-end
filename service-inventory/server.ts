@@ -5,21 +5,29 @@ import morgan from "morgan";
 import setupSwagger from "./config/swaggerConfig.js";
 import prismaDB from "./lib/prismaGlobal.js";
 
+// Importaciones de Categoría
 import CategoryController from "./src/controllers/category.controllers.js";
 import CategoryRepository from "./src/repository/category.repository.js";
 import CategoryService from "./src/services/category.services.js";
 import { CategoryRouter } from "./src/routes/category.routes.js";
 
+// Importaciones de Ubicaciones
 import LocationStorageController from "./src/controllers/locationStorage.controllers.js";
 import LocationStorageService from "./src/services/locationStorage.services.js";
 import LocationStorageRepository from "./src/repository/locationStorage.repository.js";
 import { LocationStorageRouter } from "./src/routes/locationStorage.routes.js";
 
-// Leemos las variables de entorno
+// Importaciones de Productos
+import InventoryProductController from "./src/controllers/inventoryProduct.controllers.js";
+import InventoryProductRepository from "./src/repository/inventoryProduct.repository.js";
+import InventoryProductService from "./src/services/inventoryProduct.services.js";
+import { InventoryProductRouter } from "./src/routes/inventoryProduct.routes.js";
+
+// Inicialización de la aplicación
 const app = express();
 const PORT = process.env.PORT || 4001;
 
-// Usamos los middlewares
+// Middlewares base
 app.use(morgan("dev")); 
 app.use(cors());        
 app.use(express.json());
@@ -30,18 +38,24 @@ const categoryService = new CategoryService(categoryRepository);
 const categoryController = new CategoryController(categoryService);
 const categoryRouter = new CategoryRouter(categoryController);
 
-// INYECCIÓN DE DEPENDENCIAS DE INVENTARIO (LOCACION STORAGE)
+// INYECCIÓN DE DEPENDENCIAS DE INVENTARIO (UBICACIONES)
 const locationRepository = new LocationStorageRepository(prismaDB);
 const locationService = new LocationStorageService(locationRepository);
 const locationController = new LocationStorageController(locationService);
 const locationRouter = new LocationStorageRouter(locationController);
 
-// Rutas
+// INYECCIÓN DE DEPENDENCIAS DE INVENTARIO (PRODUCTOS)
+const inventoryRepository = new InventoryProductRepository(prismaDB);
+const inventoryService = new InventoryProductService(inventoryRepository);
+const inventoryController = new InventoryProductController(inventoryService);
+const inventoryRouter = new InventoryProductRouter(inventoryController);
+
+// Montaje de Rutas
 app.use("/freshia/inventory/category", categoryRouter.getRouter());
 app.use("/freshia/inventory/location-storage", locationRouter.getRouter());
+app.use("/freshia/inventory/inventory-product", inventoryRouter.getRouter());
 
-
-// Documentación
+// Documentación Swagger
 setupSwagger(app);
 
 // Levantamos servidor
