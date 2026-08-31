@@ -38,10 +38,11 @@ model LocationStorage {
 
 model InventoryProduct {
   id  String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name String @db.VarChar(50)
+  name String @db.VarChar(50) @unique
   description  String @db.Text
   unit String  @db.VarChar(30)
   defaultExpirationDays Int @map("default_expiration_days")
+  status Boolean @default(true)
   
   categoryId String   @map("category_id") @db.Uuid
   category Category @relation(fields: [categoryId], references: [id])

@@ -21,6 +21,14 @@ Se ha completado la fase inicial de la infraestructura. Actualmente contamos con
 * **Gestor de Paquetes:** pnpm
 * **Herramientas:** Pino, Morgan, Swagger UI
 
+### **[BETA 4.3.0]** - 31/08/2026
+**Módulo de Inventario Maestro y Refactorización del Gateway**
+* **Catálogo Global de Productos (`ProductInventory`):** Implementación del módulo base para registrar, clasificar y gestionar los productos del sistema, asociando unidades de medida, categorías y tiempos estimados de caducidad.
+* **Flujo CRUD y Validación de Datos:** Construcción de la arquitectura multicapa (Controlador, Servicio, Repositorio y Rutas) con Prisma y PostgreSQL. Se incluyó soporte para borrado lógico, normalización de texto y validación cruzada de IDs para evitar nombres duplicados durante altas y modificaciones.
+* **Búsqueda y Filtrado Especializado:** Integración de endpoints para la consulta de productos por coincidencia de nombre (`/name/:name`) y filtrado relacional por categoría (`/category/:categoryID/:name`).
+* **Refactorización Modular del API Gateway:** Desacoplamiento del enrutador central dividiendo la lógica en proxies dedicados (`auth.proxy` e `inventory.proxy`), optimizando el rendimiento y facilitando el registro de logs mediante cabeceras personalizadas (`X-Freshia-*`).
+* **Documentación Centralizada en Swagger:** Actualización del esquema OpenAPI/YAML incorporando todas las rutas del inventario protegidas con el esquema de seguridad *Bearer Auth* (JWT).
+
 ### **[BETA 4.2.2]** - 29/08/2026
 **Módulo de Locaciones y Seguridad JWT en Inventario**
 * **Sistema de Seguridady autenticacion:** Implementación de validación de tokens JWT en el microservicio de Inventario, protegiendo todos los endpoints de Categorías y Locaciones y asegurando el aislamiento de datos por usuario (`userID`).
