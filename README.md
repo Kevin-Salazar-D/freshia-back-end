@@ -21,6 +21,14 @@ Se ha completado la fase inicial de la infraestructura. Actualmente contamos con
 * **Gestor de Paquetes:** pnpm
 * **Herramientas:** Pino, Morgan, Swagger UI
 
+### **[BETA 4.4.2]** - 07/09/2026
+**Módulo de Inventario: Creación de la Gestión de Productos del Usuario (Despensa Personal)**
+* **CRUD del Inventario de Usuario (`ProductUser`):** Implementación del módulo que permite al usuario agregar (individualmente o por lote), editar, eliminar y consultar los productos guardados en su despensa inteligente.
+* **Flujo CRUD y Validación de Datos:** Construcción de la arquitectura multicapa (Controlador, Servicio, Repositorio y Rutas) utilizando Prisma y PostgreSQL, garantizando la inyección segura del `userId`.
+* **Filtros Avanzados de Búsqueda:** Integración de endpoints para la consulta dinámica de productos por coincidencia de categoría y ubicación de almacenamiento (ej. refrigerador, alacena).
+* **Refactorización Modular en API Gateway:** Desacoplamiento de la configuración de Swagger en múltiples archivos YAML e interceptación de peticiones en los proxies, optimizando el rendimiento y facilitando el registro de logs mediante cabeceras personalizadas (`x-freshia-*`).
+* **Documentación Centralizada en Swagger:** Actualización del esquema OpenAPI/YAML incorporando todas las rutas del inventario protegidas con el esquema de seguridad *Bearer Auth* (JWT).
+
 ### **[BETA 4.3.0]** - 31/08/2026
 **Módulo de Inventario Maestro y Refactorización del Gateway**
 * **Catálogo Global de Productos (`ProductInventory`):** Implementación del módulo base para registrar, clasificar y gestionar los productos del sistema, asociando unidades de medida, categorías y tiempos estimados de caducidad.

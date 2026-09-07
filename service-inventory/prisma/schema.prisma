@@ -61,6 +61,9 @@ model ProductUser {
   inventoryProductId String @map("inventory_product_id") @db.Uuid
   locationStorageId  String @map("location_storage_id") @db.Uuid
 
+  @@index([userId, expirationDate])
+  @@index([locationStorageId])
+
   // Relaciones con las tablas locales
   inventoryProduct InventoryProduct @relation(fields: [inventoryProductId], references: [id])
   locationStorage  LocationStorage  @relation(fields: [locationStorageId], references: [id])

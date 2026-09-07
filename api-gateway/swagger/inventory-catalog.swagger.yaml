@@ -1,196 +1,4 @@
-components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-
 paths:
-  # =========================================================
-  # AUTENTICACIÓN
-  # =========================================================
-  /freshia/auth/register:
-    post:
-      summary: Registra un nuevo usuario en Freshia
-      tags: [Autenticación]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                username:
-                  type: string
-                  example: "kevin_duarte"
-                firstName:
-                  type: string
-                  example: "Kevin"
-                lastName:
-                  type: string
-                  example: "Duarte"
-                email:
-                  type: string
-                  example: "kevin@example.com"
-                password:
-                  type: string
-                  example: "password123"
-                phoneNumber:
-                  type: string
-                  example: "3312345678"
-      responses:
-        '201':
-          description: Usuario creado exitosamente
-        '400':
-          description: Error en los datos enviados
-        '409':
-          description: Usuario ya registrado (Email o Username ocupado)
-        '500':
-          description: Error interno del servidor
-
-  /freshia/auth/login:
-    post:
-      summary: Inicia sesión en Freshia
-      tags: [Autenticación]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                email:
-                  type: string
-                  example: "kevin@example.com"
-                  description: "Puede ser el email o el username"
-                username:
-                  type: string
-                  example: "kevin_duarte"
-                password:
-                  type: string
-                  example: "password123"
-      responses:
-        '200':
-          description: Login exitoso, devuelve los datos del usuario y el token
-        '401':
-          description: Credenciales inválidas
-        '404':
-          description: Error, no se encontró la cuenta
-        '500':
-          description: Error interno del servidor
-
-  /freshia/auth/check-availability:
-    post:
-      summary: Verifica si un email, username o teléfono ya está en uso
-      tags: [Autenticación]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                email:
-                  type: string
-                  example: "kevin@example.com"
-                username:
-                  type: string
-                  example: "kevin_duarte"
-                phoneNumber:
-                  type: string
-                  example: "3312345678"
-              description: "Envía al menos uno de los campos para verificar su disponibilidad en la base de datos."
-      responses:
-        '200':
-          description: Validación completada. El status indicará 'true' si está ocupado o 'false' si está disponible.
-        '400':
-          description: Error, datos vacíos. Se debe enviar al menos un campo.
-        '500':
-          description: Error interno del servidor
-
-  /freshia/auth/me:
-    get:
-      summary: Obtiene los datos del perfil del usuario actualmente logueado
-      tags: [Autenticación]
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Datos del usuario obtenidos correctamente
-        '400':
-          description: Se requiere un ID de usuario válido
-        '401':
-          description: Acceso denegado. Token inválido o no proporcionado en la petición.
-        '404':
-          description: Usuario no encontrado en el sistema
-        '500':
-          description: Error interno del servidor
-
-  # =========================================================
-  # USUARIOS
-  # =========================================================
-  /freshia/users/update:
-    patch:
-      summary: Actualiza los datos del perfil de un usuario
-      tags: [Usuarios]
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                username:
-                  type: string
-                  example: "kevin_duarte_nuevo"
-                firstName:
-                  type: string
-                  example: "Kevin Yahir"
-                lastName:
-                  type: string
-                  example: "Duarte Salazar"
-                email:
-                  type: string
-                  example: "kevin.nuevo@example.com"
-                password:
-                  type: string
-                  example: "nuevaPassword123"
-                phoneNumber:
-                  type: string
-                  example: "3312345678"
-      responses:
-        '200':
-          description: Datos del usuario han sido actualizados exitosamente
-        '401':
-          description: Acceso denegado. Token inválido o no proporcionado.
-        '409':
-          description: Email y username ya están registrados por otra cuenta.
-        '500':
-          description: Error interno del servidor
-
-  /freshia/users/delete:
-    patch:
-      summary: Desactiva la cuenta de un usuario (Borrado lógico)
-      tags: [Usuarios]
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: La cuenta ha sido desactivada correctamente
-        '401':
-          description: Acceso denegado. Token inválido o no proporcionado.
-        '404':
-          description: Error, cuenta no encontrada
-        '409':
-          description: La cuenta ya se encuentra desactivada
-        '500':
-          description: Error interno del servidor
-
-  # =========================================================
-  # INVENTARIO - CATEGORÍAS
-  # =========================================================
   /freshia/inventory/category:
     get:
       summary: Obtiene todas las categorías del inventario
@@ -293,7 +101,7 @@ paths:
 
   # =========================================================
   # INVENTARIO - LOCACIONES (STORAGE LOCATIONS)
-  # =========================================================
+  # ==========================================
   /freshia/inventory/location-storage:
     get:
       summary: Obtiene todas las locaciones de almacenamiento
@@ -397,12 +205,12 @@ paths:
           description: Error interno del servidor
 
   # =========================================================
-  # INVENTARIO - PRODUCTOS
+  # INVENTARIO - PRODUCTOS BASE
   # =========================================================
   /freshia/inventory/inventory-product:
     get:
       summary: Obtiene todos los productos del catálogo maestro
-      tags: [Productos]
+      tags: [Productos Base]
       security:
         - bearerAuth: []
       responses:
@@ -417,7 +225,7 @@ paths:
 
     post:
       summary: Crea un nuevo producto en el catálogo
-      tags: [Productos]
+      tags: [Productos Base]
       security:
         - bearerAuth: []
       requestBody:
@@ -457,7 +265,7 @@ paths:
   /freshia/inventory/inventory-product/{id}:
     put:
       summary: Actualiza la información de un producto existente
-      tags: [Productos]
+      tags: [Productos Base]
       security:
         - bearerAuth: []
       parameters:
@@ -505,7 +313,7 @@ paths:
 
     delete:
       summary: Elimina un producto del catálogo (Borrado lógico)
-      tags: [Productos]
+      tags: [Productos Base]
       security:
         - bearerAuth: []
       parameters:
@@ -530,7 +338,7 @@ paths:
   /freshia/inventory/inventory-product/name/{name}:
     get:
       summary: Busca un producto por su nombre exacto
-      tags: [Productos]
+      tags: [Productos Base]
       security:
         - bearerAuth: []
       parameters:
@@ -555,7 +363,7 @@ paths:
   /freshia/inventory/inventory-product/category/{categoryID}/{name}:
     get:
       summary: Obtiene todos los productos asociados a una categoría específica
-      tags: [Productos]
+      tags: [Productos Base]
       security:
         - bearerAuth: []
       parameters:
