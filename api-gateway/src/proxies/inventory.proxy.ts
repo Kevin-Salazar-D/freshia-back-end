@@ -1,6 +1,7 @@
 //PROXY PARA LA CONFIGURACION Y DIRRECIONAMIENTO DEL MICROSERVICIO INVENTARY
 import { createProxyMiddleware } from 'http-proxy-middleware';
 import Logger from '../../config/logs';
+
 const inventoryProxy = createProxyMiddleware({
   target: process.env.INVENTORY_SERVICE_URL || 'http://localhost:4002',
   changeOrigin: true,
@@ -38,7 +39,7 @@ const inventoryProxy = createProxyMiddleware({
       Logger.info(`[Gateway Inventory] Locación eliminada con ID: ${locationId}`);
     }
 
-    // --- PRODUCTOS DEL INVENTARIO ---
+    // --- PRODUCTOS DEL INVENTARIO (CATÁLOGO BASE) ---
     if (req.method === 'POST' && req.originalUrl.includes("/inventory-product") && proxyRes.statusCode === 201) {
       const productId = proxyRes.headers['x-freshia-create-product-inventory'];
       Logger.info(`[Gateway Inventory] Producto creado con ID: ${productId}`);
@@ -53,6 +54,24 @@ const inventoryProxy = createProxyMiddleware({
       const productId = proxyRes.headers['x-freshia-delete-product-inventory'];
       Logger.info(`[Gateway Inventory] Producto eliminado con ID: ${productId}`);
     }
+
+    // --- PRODUCTOS DEL USUARIO (DESPENSA) ---
+    if (req.method === 'POST' && req.originalUrl.includes("/product-user") && proxyRes.statusCode === 201) {
+      // Como puede ser un arreglo de productos (cámara), podemos registrar simplemente la acción y el usuario
+      const userId = proxyRes.headers['x-freshia-user-id'] || 'Desconocido';
+      Logger.info(`[Gateway Inventory] Nuevo(s) producto(s) agregado(s) a la despensa del usuario: ${userId}`);
+    }
+
+    if (req.method === 'PUT' && req.originalUrl.includes("/product-user") && proxyRes.statusCode === 200) {
+      const productId = proxyRes.headers['x-freshia-update-product-user'];
+      Logger.info(`[Gateway Inventory] Producto de despensa actualizado con ID: ${productId}`);
+    }
+
+    if (req.method === 'DELETE' && req.originalUrl.includes("/product-user") && proxyRes.statusCode === 200) {
+      const productId = proxyRes.headers['x-freshia-delete-product-user'];
+      Logger.info(`[Gateway Inventory] Producto eliminado de la despensa con ID: ${productId}`);
+    }
+
   },
   onError: (error, req, res) => {
     Logger.error(`[Proxy Inventory Error] ${error.message}`);

@@ -1,0 +1,224 @@
+components:
+  schemas:
+    # Schema para la creación/actualización de un Producto del Usuario
+    ProductUserInput:
+      type: object
+      properties:
+        quantity:
+          type: number
+          example: 3
+        expirationDate:
+          type: string
+          format: date-time
+          example: "2026-09-20T00:00:00.000Z"
+        inventoryProductId:
+          type: string
+          example: "a1b2c3d4-e5f6-7890-1234-56789abcdef0"
+        locationStorageId:
+          type: string
+          example: "c4d5e6f7-g8h9-0123-4567-890abcdef123"
+
+    # Schema para la actualización parcial
+    ProductUserUpdate:
+      type: object
+      properties:
+        quantity:
+          type: number
+          example: 5
+        expirationDate:
+          type: string
+          format: date-time
+          example: "2026-09-25T00:00:00.000Z"
+        inventoryProductId:
+          type: string
+          example: "a1b2c3d4-e5f6-7890-1234-56789abcdef0"
+        locationStorageId:
+          type: string
+          example: "c4d5e6f7-g8h9-0123-4567-890abcdef123"
+
+paths:
+  # ==========================================
+  # PRODUCTOS DE USUARIO (DESPENSA PERSONAL)
+  # ==========================================
+  /freshia/inventory/product-user:
+    get:
+      summary: Obtiene el inventario optimizado y ligero del usuario autenticado
+      tags: [Despensa del Usuario]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Inventario del usuario obtenido correctamente
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
+        '500':
+          description: Error interno del servidor
+
+    post:
+      summary: Registra uno o varios productos en la despensa (manual o por lote)
+      tags: [Despensa del Usuario]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/ProductUserInput'
+                - type: array
+                  items:
+                    $ref: '#/components/schemas/ProductUserInput'
+      responses:
+        '201':
+          description: Producto(s) agregado(s) correctamente
+        '400':
+          description: Datos inválidos o faltantes en el cuerpo de la petición
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
+        '500':
+          description: Error interno del servidor
+
+  /freshia/inventory/product-user/all:
+    get:
+      summary: Obtiene todo el inventario con información relacional completa
+      tags: [Despensa del Usuario]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista completa del inventario con categorías y ubicaciones
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
+        '500':
+          description: Error interno del servidor
+
+  /freshia/inventory/product-user/category/{categoryId}:
+    get:
+      summary: Filtra los productos de la despensa por ID de categoría
+      tags: [Despensa del Usuario]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: categoryId
+          required: true
+          schema:
+            type: string
+          description: UUID de la categoría
+          example: "a1b2c3d4-e5f6-7890-1234-56789abcdef0"
+      responses:
+        '200':
+          description: Productos filtrados por categoría obtenidos con éxito
+        '400':
+          description: Falta el identificador de la categoría
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
+        '500':
+          description: Error interno del servidor
+
+  /freshia/inventory/product-user/location/{locationId}:
+    get:
+      summary: Filtra los productos de la despensa por ID de ubicación física
+      tags: [Despensa del Usuario]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: locationId
+          required: true
+          schema:
+            type: string
+          description: UUID de la ubicación física (refrigerador, alacena, etc.)
+          example: "c4d5e6f7-g8h9-0123-4567-890abcdef123"
+      responses:
+        '200':
+          description: Productos filtrados por ubicación obtenidos con éxito
+        '400':
+          description: Falta el identificador de la ubicación
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
+        '500':
+          description: Error interno del servidor
+
+  /freshia/inventory/product-user/{id}:
+    get:
+      summary: Obtiene el detalle de un producto específico de la despensa
+      tags: [Despensa del Usuario]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: UUID del producto del usuario (product_user id)
+          example: "e9f8a7b6-c5d4-3210-9876-54321fedcba9"
+      responses:
+        '200':
+          description: Producto encontrado con éxito
+        '400':
+          description: Falta el identificador del producto
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
+        '404':
+          description: El producto no existe o no pertenece al usuario autenticado
+        '500':
+          description: Error interno del servidor
+
+    put:
+      summary: Actualiza parcialmente los datos de un producto de la despensa
+      tags: [Despensa del Usuario]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: UUID del producto a modificar
+          example: "e9f8a7b6-c5d4-3210-9876-54321fedcba9"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductUserUpdate'
+      responses:
+        '200':
+          description: Producto actualizado correctamente
+        '400':
+          description: Datos inválidos o faltantes
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
+        '404':
+          description: El producto no existe o no tienes autorización para modificarlo
+        '500':
+          description: Error interno del servidor
+
+    delete:
+      summary: Elimina un producto de la despensa del usuario
+      tags: [Despensa del Usuario]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: UUID del producto a eliminar
+          example: "e9f8a7b6-c5d4-3210-9876-54321fedcba9"
+      responses:
+        '200':
+          description: Producto eliminado correctamente
+        '400':
+          description: Falta el identificador del producto
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
+        '404':
+          description: El producto no existe o no pertenece al usuario autenticado
+        '500':
+          description: Error interno del servidor
