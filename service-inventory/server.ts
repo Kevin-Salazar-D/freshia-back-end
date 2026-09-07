@@ -23,6 +23,12 @@ import InventoryProductRepository from "./src/repository/inventoryProduct.reposi
 import InventoryProductService from "./src/services/inventoryProduct.services.js";
 import { InventoryProductRouter } from "./src/routes/inventoryProduct.routes.js";
 
+//Importaciones de los productos de usuarops
+import ProductUserRepository from "./src/repository/productUser.repository.js";
+import ProductUserController from "./src/controllers/productUser.controllers.js";
+import ProductUserService from "./src/services/productUser.services.js";
+import { ProductInventaryRouter } from "./src/routes/productUser.routes.js";
+
 // Inicialización de la aplicación
 const app = express();
 const PORT = process.env.PORT || 4001;
@@ -50,10 +56,18 @@ const inventoryService = new InventoryProductService(inventoryRepository);
 const inventoryController = new InventoryProductController(inventoryService);
 const inventoryRouter = new InventoryProductRouter(inventoryController);
 
+//INYECCION DE DEPENDECIAS DE INVENTARIO (PARA USUARIOS)
+const productUserRepository = new ProductUserRepository(prismaDB);
+const productUserService = new ProductUserService(productUserRepository);
+const productUserController = new ProductUserController(productUserService);
+const productInventaryRouter = new ProductInventaryRouter(productUserController);
+
 // Montaje de Rutas
 app.use("/freshia/inventory/category", categoryRouter.getRouter());
 app.use("/freshia/inventory/location-storage", locationRouter.getRouter());
 app.use("/freshia/inventory/inventory-product", inventoryRouter.getRouter());
+app.use("/freshia/inventory/product-user", productInventaryRouter.getRouter());
+
 
 // Documentación Swagger
 setupSwagger(app);
