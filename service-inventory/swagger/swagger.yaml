@@ -287,6 +287,12 @@ paths:
           application/json:
             schema:
               type: object
+              required:
+                - name
+                - description
+                - unit
+                - defaultExpirationDays
+                - categoryId
               properties:
                 name:
                   type: string
@@ -303,6 +309,11 @@ paths:
                 categoryId:
                   type: string
                   example: "a1b2c3d4-e5f6-7890-1234-56789abcdef0"
+                imageUrl:
+                  type: string
+                  nullable: true
+                  description: URL opcional de la imagen alojada en Cloudinary
+                  example: "https://res.cloudinary.com/freshia/image/upload/f_auto,q_auto,w_400/v1/products/manzana-roja.webp"
       responses:
         '201':
           description: Producto creado exitosamente
@@ -350,6 +361,11 @@ paths:
                 categoryId:
                   type: string
                   example: "a1b2c3d4-e5f6-7890-1234-56789abcdef0"
+                imageUrl:
+                  type: string
+                  nullable: true
+                  description: Nueva URL de la imagen en Cloudinary (o null para removerla)
+                  example: "https://res.cloudinary.com/freshia/image/upload/f_auto,q_auto,w_400/v1/products/manzana-verde.webp"
       responses:
         '200':
           description: Producto actualizado exitosamente
