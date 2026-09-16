@@ -21,6 +21,11 @@ Se ha completado la fase inicial de la infraestructura. Actualmente contamos con
 * **Gestor de Paquetes:** pnpm
 * **Herramientas:** Pino, Morgan, Swagger UI
 
+### **[BETA 4.4.3]** - 16/09/2026
+**Row image URL**
+* **Cilumna IMAGEURL (`ProductInventory`):** Se agrego en el modulo ProductInventory la columna de la iimiagend e url para agregar las imagenes de los productos
+
+
 ### **[BETA 4.4.2]** - 07/09/2026
 **Módulo de Inventario: Creación de la Gestión de Productos del Usuario (Despensa Personal)**
 * **CRUD del Inventario de Usuario (`ProductUser`):** Implementación del módulo que permite al usuario agregar (individualmente o por lote), editar, eliminar y consultar los productos guardados en su despensa inteligente.
