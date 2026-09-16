@@ -29,9 +29,8 @@ model LocationStorage {
   userID String @map("user_id") @db.Uuid
   status Boolean @default(true)
   productUsers ProductUser[] 
-
+  isRefrigerated Boolean  @default(false) @map("is_refrigerated")
   @@unique([name, userID]) 
-  
   @@map("location_storage")
   @@schema("inventory")
 }
@@ -42,6 +41,7 @@ model InventoryProduct {
   description  String @db.Text
   unit String  @db.VarChar(30)
   defaultExpirationDays Int @map("default_expiration_days")
+  refrigeratedExpirationDays Int? @map("refrigerated_expiration_days")
   status Boolean @default(true)
   imageUrl String? @map("image_url") @db.Text
   categoryId String   @map("category_id") @db.Uuid

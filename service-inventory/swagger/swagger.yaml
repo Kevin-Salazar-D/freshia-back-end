@@ -77,6 +77,8 @@ paths:
           application/json:
             schema:
               type: object
+              required:
+                - name
               properties:
                 name:
                   type: string
@@ -104,6 +106,9 @@ paths:
           application/json:
             schema:
               type: object
+              required:
+                - id
+                - name
               properties:
                 id:
                   type: string
@@ -157,7 +162,7 @@ paths:
   # ==========================================
   /freshia/inventory/location-storage:
     get:
-      summary: Obtiene todas las locaciones de almacenamiento
+      summary: Obtiene todas las locaciones de almacenamiento del usuario autenticado
       tags: [Locaciones]
       security:
         - bearerAuth: []
@@ -166,8 +171,6 @@ paths:
           description: Lista de locaciones obtenida correctamente
         '401':
           description: Acceso denegado. Token inválido o no proporcionado.
-        '404':
-          description: No hay locaciones por mostrar
         '500':
           description: Error interno del servidor
 
@@ -182,24 +185,37 @@ paths:
           application/json:
             schema:
               type: object
+              required:
+                - name
               properties:
                 name:
                   type: string
+                  description: Nombre personalizado del espacio
                   example: "Refrigerador Principal"
+                isRefrigerated:
+                  type: boolean
+                  default: false
+                  description: Indica si el espacio de almacenamiento cuenta con cadena de frío
+                  example: true
       responses:
         '201':
           description: Locación creada exitosamente
+          headers:
+            X-Freshia-Location-Id:
+              schema:
+                type: string
+              description: UUID asignado a la nueva locación
         '400':
-          description: Error, no se proporcionó un nombre para la locación
+          description: Error, datos inválidos o nombre faltante
         '401':
           description: Acceso denegado. Token inválido o no proporcionado.
         '409':
-          description: Locación repetida, el nombre ya está en uso
+          description: Locación repetida, ya tienes un espacio con ese nombre
         '500':
           description: Error interno del servidor
 
     put:
-      summary: Actualiza el nombre de una locación existente
+      summary: Actualiza una locación existente
       tags: [Locaciones]
       security:
         - bearerAuth: []
@@ -209,20 +225,33 @@ paths:
           application/json:
             schema:
               type: object
+              required:
+                - id
+                - name
               properties:
                 id:
                   type: string
-                  description: El UUID de la locación
+                  description: UUID de la locación a editar
                   example: "c4d5e6f7-g8h9-0123-4567-890abcdef123"
                 name:
                   type: string
-                  description: El nuevo nombre de la locación
+                  description: Nuevo nombre para la locación
                   example: "Despensa Alta"
+                isRefrigerated:
+                  type: boolean
+                  default: false
+                  description: Actualiza si el espacio mantiene frío o ambiente
+                  example: false
       responses:
         '200':
           description: Locación actualizada exitosamente
+          headers:
+            X-Freshia-update-location:
+              schema:
+                type: string
+              description: UUID de la locación actualizada
         '400':
-          description: Error, falta el ID o el nuevo nombre
+          description: Error, falta el ID o nombre requerido
         '401':
           description: Acceso denegado. Token inválido o no proporcionado.
         '404':
@@ -248,6 +277,11 @@ paths:
       responses:
         '200':
           description: Locación eliminada correctamente
+          headers:
+            X-Freshia-delete-location:
+              schema:
+                type: string
+              description: UUID de la locación eliminada
         '400':
           description: El formato del ID proporcionado no es válido
         '401':
@@ -277,7 +311,7 @@ paths:
           description: Error interno del servidor
 
     post:
-      summary: Crea un nuevo producto en el catálogo
+      summary: Crea un nuevo producto en el catálogo base
       tags: [Catálogo Base]
       security:
         - bearerAuth: []
@@ -296,27 +330,42 @@ paths:
               properties:
                 name:
                   type: string
+                  description: Nombre común o comercial del producto
                   example: "Manzana roja"
                 description:
                   type: string
-                  example: "Manzana fresca de importación"
+                  description: Descripción y recomendaciones poscosecha del producto
+                  example: "Pomo de textura crujiente y pulpa firme. Almacenar en el cajón de verduras."
                 unit:
                   type: string
+                  description: Unidad de medida estándar (kg, pza, domo, manojo, etc.)
                   example: "kg"
                 defaultExpirationDays:
                   type: integer
-                  example: 15
+                  description: Días de vida útil estimados a temperatura ambiente o despensa
+                  example: 8
+                refrigeratedExpirationDays:
+                  type: integer
+                  nullable: true
+                  description: Días de vida útil bajo refrigeración controlada (null si no aplica o sufre daño por frío)
+                  example: 30
                 categoryId:
                   type: string
+                  description: UUID de la categoría asociada
                   example: "a1b2c3d4-e5f6-7890-1234-56789abcdef0"
                 imageUrl:
                   type: string
                   nullable: true
-                  description: URL opcional de la imagen alojada en Cloudinary
-                  example: "https://res.cloudinary.com/freshia/image/upload/f_auto,q_auto,w_400/v1/products/manzana-roja.webp"
+                  description: URL optimizada de la imagen en Cloudinary
+                  example: "https://res.cloudinary.com/dyran8r7l/image/upload/f_auto,q_auto,w_400/v1789330148/manzana-roja.png"
       responses:
         '201':
           description: Producto creado exitosamente
+          headers:
+            X-Freshia-create-product-inventory:
+              schema:
+                type: string
+              description: UUID asignado al producto creado
         '400':
           description: Faltan datos obligatorios para la creación
         '401':
@@ -328,7 +377,7 @@ paths:
 
   /freshia/inventory/inventory-product/{id}:
     put:
-      summary: Actualiza la información de un producto existente
+      summary: Actualiza la información de un producto base existente
       tags: [Catálogo Base]
       security:
         - bearerAuth: []
@@ -351,24 +400,36 @@ paths:
                   example: "Manzana verde"
                 description:
                   type: string
-                  example: "Manzana verde local"
+                  example: "Manzana ácida y crujiente de producción local"
                 unit:
                   type: string
                   example: "kg"
                 defaultExpirationDays:
                   type: integer
-                  example: 20
+                  description: Días de vida útil estimados a temperatura ambiente
+                  example: 10
+                refrigeratedExpirationDays:
+                  type: integer
+                  nullable: true
+                  description: Días estimados bajo refrigeración (enviar null para deshabilitar cadena de frío)
+                  example: 30
                 categoryId:
                   type: string
+                  description: UUID de la categoría asociada
                   example: "a1b2c3d4-e5f6-7890-1234-56789abcdef0"
                 imageUrl:
                   type: string
                   nullable: true
-                  description: Nueva URL de la imagen en Cloudinary (o null para removerla)
-                  example: "https://res.cloudinary.com/freshia/image/upload/f_auto,q_auto,w_400/v1/products/manzana-verde.webp"
+                  description: Nueva URL de Cloudinary o null para desvincular la imagen
+                  example: "https://res.cloudinary.com/dyran8r7l/image/upload/f_auto,q_auto,w_400/v1789330148/manzana-verde.png"
       responses:
         '200':
           description: Producto actualizado exitosamente
+          headers:
+            X-Freshia-update-product-inventory:
+              schema:
+                type: string
+              description: UUID del producto actualizado
         '400':
           description: Error, no se enviaron datos para actualizar
         '401':
@@ -395,6 +456,11 @@ paths:
       responses:
         '200':
           description: Producto borrado lógicamente de forma correcta
+          headers:
+            X-Freshia-delete-product-inventory:
+              schema:
+                type: string
+              description: UUID del producto eliminado
         '400':
           description: Faltó el ID para borrar el producto
         '401':
