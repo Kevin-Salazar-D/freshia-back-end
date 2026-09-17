@@ -16,7 +16,7 @@ class InventoryProductService {
             throw new HttpError(400, "Faltan datos obligatorios. Se requiere nombre, descripción, unidad, días de caducidad y categoría.");
         }
         
-        const cleanName = data.name.trim();
+        const cleanName = data.name.trim().toLowerCase();
         const verifyNameProducto = await this.inventory.verifyProduct(cleanName);
         
         if (verifyNameProducto) {
@@ -38,10 +38,10 @@ class InventoryProductService {
         if (Object.keys(data).length === 0) throw new HttpError(400, "No se enviaron datos para actualizar.");
         
         if (data.name) {
-            const cleanName = data.name.trim();
-            const existingProduct = await this.inventory.getProductsName(cleanName);
+            const cleanName = data.name.trim().toLowerCase();
+            const existingProduct = await this.inventory.verifyProduct(cleanName, id);
             
-            if (existingProduct && existingProduct.id !== id) 
+            if (existingProduct) 
                 throw new HttpError(409, `No puedes renombrar a '${cleanName}', ese producto ya está registrado en el catálogo.`);
             
             data.name = cleanName;
@@ -66,19 +66,17 @@ class InventoryProductService {
         if (!name) throw new HttpError(400, "Faltó nombre para buscar el producto.");
         
         const cleanName = name.trim();
-        const products = await this.inventory.getProductsName(cleanName);
-        
-        if(!products) throw new HttpError(404, `No se encontró '${cleanName}', intente con otro.`);
+        const products = await this.inventory.getProductsName(cleanName.toLowerCase());
+
+        if(products.length === 0) throw new HttpError(404, `No se encontró '${cleanName}', intente con otro.`);
         return products;
     }
 
-    public async getProductsCategory(name: string, categoryID: string){
-        if (!name || !categoryID) throw new HttpError(400, "Faltaron datos para la búsqueda.");
+    public async getProductsCategory( categoryID: string){
+        if (!categoryID) throw new HttpError(400, "Faltaron datos para la búsqueda.");
+        const productsByCategory = await this.inventory.getProductsCategory(categoryID);
 
-        const cleanName = name.trim();
-        const productsByCategory = await this.inventory.getProductsCategory(cleanName, categoryID);
-
-        if(productsByCategory.length === 0) throw new HttpError(404, `No se encontraron resultados para '${cleanName}' en esta categoría.`);
+        if(productsByCategory.length === 0) throw new HttpError(404, `No se encontro ningun producto asociado a esta categoría.`);
         return productsByCategory;
     }
 }

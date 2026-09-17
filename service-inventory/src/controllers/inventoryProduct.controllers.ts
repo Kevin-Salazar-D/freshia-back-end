@@ -138,12 +138,12 @@ class InventoryProductController {
         }
     };
 
-    public getProductsCategory = async (req: AuthRequest<{ categoryID: string, name: string }>, res: Response): Promise<void> => {
+    public getProductsCategory = async (req: AuthRequest<{ categoryID: string }>, res: Response): Promise<void> => {
         try {
             if (!req.user) throw new HttpError(401, "Error de autenticación. Usuario no encontrado en la petición.");
-            const { categoryID, name } = req.params;
+            const { categoryID } = req.params;
 
-            const products = await this.inventoryService.getProductsCategory(name, categoryID);
+            const products = await this.inventoryService.getProductsCategory(categoryID);
 
             res.status(200).json({
                 success: true,

@@ -472,7 +472,7 @@ paths:
 
   /freshia/inventory/inventory-product/name/{name}:
     get:
-      summary: Busca un producto por su nombre exacto
+      summary: Filtra los producto parecidos o exactos
       tags: [Catálogo Base]
       security:
         - bearerAuth: []
@@ -495,7 +495,7 @@ paths:
         '500':
           description: Error interno del servidor
 
-  /freshia/inventory/inventory-product/category/{categoryID}/{name}:
+  /freshia/inventory/inventory-product/category/{categoryID}:
     get:
       summary: Obtiene todos los productos asociados a una categoría específica
       tags: [Catálogo Base]
@@ -508,12 +508,6 @@ paths:
           schema:
             type: string
           description: UUID de la categoría
-        - in: path
-          name: name
-          required: true
-          schema:
-            type: string
-          description: Nombre del producto
       responses:
         '200':
           description: Lista de productos filtrados obtenida correctamente

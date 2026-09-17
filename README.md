@@ -21,6 +21,10 @@ Se ha completado la fase inicial de la infraestructura. Actualmente contamos con
 * **Gestor de Paquetes:** pnpm
 * **Herramientas:** Pino, Morgan, Swagger UI
 
+### **[BETA 4.6.0]** - 16/09/2026
+**Fix de enpoitns y refactorizaciones**
+* **Corrección en endpoints de búsqueda por nombre y categoría (`ProductInventory`):** Se refactorizó la lógica de búsqueda para admitir coincidencias parciales sin distinción entre mayúsculas, minúsculas o acentos. Además, se implementó la validación preventiva de duplicados (verifyProduct) tanto en creación como en actualización, y se sanitizaron y normalizaron las entradas de texto para asegurar la consistencia del catálogo maestro. Se agregaron los campos para la logica de las caducaciones del sistema de freshia
+
 ### **[BETA 4.4.3]** - 16/09/2026
 **Row image URL**
 * **Cilumna IMAGEURL (`ProductInventory`):** Se agrego en el modulo ProductInventory la columna de la iimiagend e url para agregar las imagenes de los productos

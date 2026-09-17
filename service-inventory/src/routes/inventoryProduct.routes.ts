@@ -46,7 +46,7 @@ class InventoryProductRouter {
     );
     //buscar los productos por categoria
     this.router.get(
-      "/category/:categoryID/:name",
+      "/category/:categoryID",
       this.inventaryController.getProductsCategory
     );
   }
