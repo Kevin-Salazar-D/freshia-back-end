@@ -59,10 +59,13 @@ class InventoryProductRepository {
         return products;
     }
 
-    public getProductsName = async (name: string): Promise<InventoryProductWithCategory | null> => {
-        const product = await this.prismaDB.inventoryProduct.findFirst({
+    public getProductsName = async (name: string): Promise<InventoryProductWithCategory[]> => {
+        const product = await this.prismaDB.inventoryProduct.findMany({
             where: {
-                name: name,
+                name: {
+                    contains: name.trim(),
+                    mode: "insensitive"
+                },
                 status: true
             },
             include: {
@@ -77,14 +80,10 @@ class InventoryProductRepository {
         return product;
     }
 
-    public getProductsCategory = async (name: string, categoryId: string): Promise<InventoryProductWithCategory[]> => {
+    public getProductsCategory = async (categoryId: string): Promise<InventoryProductWithCategory[]> => {
         const products = await this.prismaDB.inventoryProduct.findMany({
             where: {
                 categoryId: categoryId, // Filtra obligatoriamente por la categoría
-                name: {
-                    contains: name,       // Busca coincidencias parciales (ej. "Manz" encuentra "Manzana")
-                    mode: 'insensitive'   // Ignora si escriben en mayúsculas o minúsculas
-                },
                 status: true // Solo productos activos
             },
             include: {
@@ -99,11 +98,14 @@ class InventoryProductRepository {
         return products;
     }
 
-    public verifyProduct = async (nameProduct: string): Promise<boolean> => {
+    public verifyProduct = async (nameProduct: string, excludeId?: string): Promise<boolean> => {
         const count = await this.prismaDB.inventoryProduct.count({
             where: {
                 name: nameProduct,
-                status: true
+                status: true,
+                ...(excludeId && {
+                id: { not: excludeId } 
+                })
             }
         });
   

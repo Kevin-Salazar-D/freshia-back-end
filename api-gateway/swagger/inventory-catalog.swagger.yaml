@@ -1,3 +1,60 @@
+openapi: 3.0.0
+info:
+  title: API Gateway Freshia - Módulo Inventario
+  version: 1.0.0
+  description: Gateway para la gestión de categorías, ubicaciones físicas, catálogo maestro y la despensa personal (ProductUser).
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ProductUserInput:
+      type: object
+      required:
+        - quantity
+        - inventoryProductId
+        - locationStorageId
+      properties:
+        quantity:
+          type: number
+          example: 3
+        expirationDate:
+          type: string
+          format: date-time
+          nullable: true
+          description: Fecha calculada automáticamente según refrigeración o asignada manualmente
+          example: "2026-09-20T00:00:00.000Z"
+        inventoryProductId:
+          type: string
+          description: UUID del producto del catálogo maestro
+          example: "a1b2c3d4-e5f6-7890-1234-56789abcdef0"
+        locationStorageId:
+          type: string
+          description: UUID del espacio de almacenamiento del usuario
+          example: "c4d5e6f7-g8h9-0123-4567-890abcdef123"
+
+    ProductUserUpdate:
+      type: object
+      properties:
+        quantity:
+          type: number
+          example: 5
+        expirationDate:
+          type: string
+          format: date-time
+          nullable: true
+          example: "2026-09-25T00:00:00.000Z"
+        inventoryProductId:
+          type: string
+          example: "a1b2c3d4-e5f6-7890-1234-56789abcdef0"
+        locationStorageId:
+          type: string
+          example: "c4d5e6f7-g8h9-0123-4567-890abcdef123"
+
 paths:
   # =========================================================
   # INVENTARIO - CATEGORÍAS
@@ -112,7 +169,7 @@ paths:
   # =========================================================
   /freshia/inventory/location-storage:
     get:
-      summary: Obtiene todas las locaciones de almacenamiento
+      summary: Obtiene todas las locaciones de almacenamiento del usuario autenticado
       tags: [Locaciones]
       security:
         - bearerAuth: []
@@ -142,21 +199,32 @@ paths:
               properties:
                 name:
                   type: string
+                  description: Nombre personalizado del espacio
                   example: "Refrigerador Principal"
+                isRefrigerated:
+                  type: boolean
+                  default: false
+                  description: Indica si el espacio cuenta con cadena de frío
+                  example: true
       responses:
         '201':
           description: Locación creada exitosamente
+          headers:
+            X-Freshia-Location-Id:
+              schema:
+                type: string
+              description: UUID asignado a la nueva locación
         '400':
           description: Error, no se proporcionó un nombre para la locación
         '401':
           description: Acceso denegado. Token inválido o no proporcionado.
         '409':
-          description: Locación repetida, el nombre ya está en uso
+          description: Locación repetida, ya tienes un espacio con ese nombre
         '500':
           description: Error interno del servidor
 
     put:
-      summary: Actualiza el nombre de una locación existente
+      summary: Actualiza el nombre o estado de refrigeración de una locación existente
       tags: [Locaciones]
       security:
         - bearerAuth: []
@@ -178,9 +246,19 @@ paths:
                   type: string
                   description: El nuevo nombre de la locación
                   example: "Despensa Alta"
+                isRefrigerated:
+                  type: boolean
+                  default: false
+                  description: Actualiza si el espacio mantiene frío o temperatura ambiente
+                  example: false
       responses:
         '200':
           description: Locación actualizada exitosamente
+          headers:
+            X-Freshia-update-location:
+              schema:
+                type: string
+              description: UUID de la locación actualizada
         '400':
           description: Error, falta el ID o el nuevo nombre
         '401':
@@ -208,6 +286,11 @@ paths:
       responses:
         '200':
           description: Locación eliminada correctamente
+          headers:
+            X-Freshia-delete-location:
+              schema:
+                type: string
+              description: UUID de la locación eliminada
         '400':
           description: El formato del ID proporcionado no es válido
         '401':
@@ -218,12 +301,12 @@ paths:
           description: Error interno del servidor
 
   # =========================================================
-  # INVENTARIO - PRODUCTOS BASE
+  # INVENTARIO - PRODUCTOS BASE (CATÁLOGO MAESTRO)
   # =========================================================
   /freshia/inventory/inventory-product:
     get:
       summary: Obtiene todos los productos del catálogo maestro
-      tags: [Productos Base]
+      tags: [Catálogo Base]
       security:
         - bearerAuth: []
       responses:
@@ -237,8 +320,8 @@ paths:
           description: Error interno del servidor
 
     post:
-      summary: Crea un nuevo producto en el catálogo
-      tags: [Productos Base]
+      summary: Crea un nuevo producto en el catálogo base
+      tags: [Catálogo Base]
       security:
         - bearerAuth: []
       requestBody:
@@ -256,27 +339,42 @@ paths:
               properties:
                 name:
                   type: string
+                  description: Nombre común o comercial del producto
                   example: "Manzana roja"
                 description:
                   type: string
-                  example: "Manzana fresca de importación"
+                  description: Descripción y recomendaciones poscosecha del producto
+                  example: "Pomo de textura crujiente y pulpa firme. Almacenar en el cajón de verduras."
                 unit:
                   type: string
-                  example: "kg"
+                  description: Unidad de medida estándar (pza, kg, etc.)
+                  example: "pza"
                 defaultExpirationDays:
                   type: integer
-                  example: 15
+                  description: Días de vida útil estimados a temperatura ambiente o despensa
+                  example: 8
+                refrigeratedExpirationDays:
+                  type: integer
+                  nullable: true
+                  description: Días de vida útil bajo refrigeración controlada (null si no aplica o sufre daño por frío)
+                  example: 30
                 categoryId:
                   type: string
-                  example: "a1b2c3d4-e5f6-7890-1234-56789abcdef0"
+                  description: UUID de la categoría asociada
+                  example: "f81c50cf-b062-481d-8957-4e6f46423cba"
                 imageUrl:
                   type: string
                   nullable: true
-                  description: URL opcional de Cloudinary para la imagen del producto
-                  example: "https://res.cloudinary.com/freshia/image/upload/f_auto,q_auto,w_400/v1/products/manzana-roja.webp"
+                  description: URL optimizada de Cloudinary para la imagen del producto
+                  example: "https://res.cloudinary.com/dyran8r7l/image/upload/f_auto,q_auto,w_400/v1789330148/manzana-roja.png"
       responses:
         '201':
           description: Producto creado exitosamente
+          headers:
+            X-Freshia-create-product-inventory:
+              schema:
+                type: string
+              description: UUID asignado al producto creado
         '400':
           description: Faltan datos obligatorios para la creación
         '401':
@@ -288,8 +386,8 @@ paths:
 
   /freshia/inventory/inventory-product/{id}:
     put:
-      summary: Actualiza la información de un producto existente
-      tags: [Productos Base]
+      summary: Actualiza la información de un producto base existente
+      tags: [Catálogo Base]
       security:
         - bearerAuth: []
       parameters:
@@ -311,24 +409,36 @@ paths:
                   example: "Manzana verde"
                 description:
                   type: string
-                  example: "Manzana verde local"
+                  example: "Manzana ácida y crujiente de producción local"
                 unit:
                   type: string
-                  example: "kg"
+                  example: "pza"
                 defaultExpirationDays:
                   type: integer
-                  example: 20
+                  description: Días estimados a temperatura ambiente
+                  example: 10
+                refrigeratedExpirationDays:
+                  type: integer
+                  nullable: true
+                  description: Días estimados bajo refrigeración (o null si no aplica)
+                  example: 30
                 categoryId:
                   type: string
-                  example: "a1b2c3d4-e5f6-7890-1234-56789abcdef0"
+                  description: UUID de la categoría asociada
+                  example: "f81c50cf-b062-481d-8957-4e6f46423cba"
                 imageUrl:
                   type: string
                   nullable: true
-                  description: Nueva URL de la imagen en Cloudinary (o null para removerla)
-                  example: "https://res.cloudinary.com/freshia/image/upload/f_auto,q_auto,w_400/v1/products/manzana-verde.webp"
+                  description: Nueva URL de Cloudinary o null para removerla
+                  example: "https://res.cloudinary.com/dyran8r7l/image/upload/f_auto,q_auto,w_400/v1789330148/manzana-verde.png"
       responses:
         '200':
           description: Producto actualizado exitosamente
+          headers:
+            X-Freshia-update-product-inventory:
+              schema:
+                type: string
+              description: UUID del producto actualizado
         '400':
           description: Error, no se enviaron datos para actualizar
         '401':
@@ -342,7 +452,7 @@ paths:
 
     delete:
       summary: Elimina un producto del catálogo (Borrado lógico)
-      tags: [Productos Base]
+      tags: [Catálogo Base]
       security:
         - bearerAuth: []
       parameters:
@@ -355,6 +465,11 @@ paths:
       responses:
         '200':
           description: Producto borrado lógicamente de forma correcta
+          headers:
+            X-Freshia-delete-product-inventory:
+              schema:
+                type: string
+              description: UUID del producto eliminado
         '400':
           description: Faltó el ID para borrar el producto
         '401':
@@ -366,8 +481,8 @@ paths:
 
   /freshia/inventory/inventory-product/name/{name}:
     get:
-      summary: Busca un producto por su nombre exacto
-      tags: [Productos Base]
+      summary: Filtra productos parecidos o exactos (insensible a mayúsculas y acentos)
+      tags: [Catálogo Base]
       security:
         - bearerAuth: []
       parameters:
@@ -376,23 +491,23 @@ paths:
           required: true
           schema:
             type: string
-          description: Nombre del producto a buscar
+          description: Nombre o texto parcial del producto a buscar
       responses:
         '200':
-          description: Producto encontrado correctamente
+          description: Coincidencias encontradas correctamente
         '400':
           description: Faltó el nombre para realizar la búsqueda
         '401':
           description: Acceso denegado. Token inválido o no proporcionado.
         '404':
-          description: No se encontró ningún producto con ese nombre
+          description: No se encontró ningún producto con ese criterio
         '500':
           description: Error interno del servidor
 
-  /freshia/inventory/inventory-product/category/{categoryID}/{name}:
+  /freshia/inventory/inventory-product/category/{categoryID}:
     get:
       summary: Obtiene todos los productos asociados a una categoría específica
-      tags: [Productos Base]
+      tags: [Catálogo Base]
       security:
         - bearerAuth: []
       parameters:
@@ -402,20 +517,200 @@ paths:
           schema:
             type: string
           description: UUID de la categoría
-        - in: path
-          name: name
-          required: true
-          schema:
-            type: string
-          description: Nombre del producto
       responses:
         '200':
           description: Lista de productos filtrados obtenida correctamente
         '400':
-          description: Faltaron datos para la búsqueda (ID o Nombre de categoría)
+          description: Falta el identificador de la categoría
         '401':
           description: Acceso denegado. Token inválido o no proporcionado.
         '404':
           description: No se encontraron productos para esta categoría
+        '500':
+          description: Error interno del servidor
+
+  # =========================================================
+  # INVENTARIO - PRODUCTOS DE USUARIO (DESPENSA PERSONAL)
+  # =========================================================
+  /freshia/inventory/product-user:
+    get:
+      summary: Obtiene el inventario optimizado y ligero del usuario autenticado
+      tags: [Despensa del Usuario]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Inventario del usuario obtenido correctamente
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
+        '500':
+          description: Error interno del servidor
+
+    post:
+      summary: Registra uno o varios productos en la despensa (manual o por lote)
+      tags: [Despensa del Usuario]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/ProductUserInput'
+                - type: array
+                  items:
+                    $ref: '#/components/schemas/ProductUserInput'
+      responses:
+        '201':
+          description: Producto(s) agregado(s) correctamente
+        '400':
+          description: Datos inválidos o faltantes en el cuerpo de la petición
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
+        '500':
+          description: Error interno del servidor
+
+  /freshia/inventory/product-user/all:
+    get:
+      summary: Obtiene todo el inventario con información relacional completa
+      tags: [Despensa del Usuario]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista completa del inventario con categorías y ubicaciones
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
+        '500':
+          description: Error interno del servidor
+
+  /freshia/inventory/product-user/category/{categoryId}:
+    get:
+      summary: Filtra los productos de la despensa por ID de categoría
+      tags: [Despensa del Usuario]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: categoryId
+          required: true
+          schema:
+            type: string
+          description: UUID de la categoría
+          example: "f81c50cf-b062-481d-8957-4e6f46423cba"
+      responses:
+        '200':
+          description: Productos filtrados por categoría obtenidos con éxito
+        '400':
+          description: Falta el identificador de la categoría
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
+        '500':
+          description: Error interno del servidor
+
+  /freshia/inventory/product-user/location/{locationId}:
+    get:
+      summary: Filtra los productos de la despensa por ID de ubicación física
+      tags: [Despensa del Usuario]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: locationId
+          required: true
+          schema:
+            type: string
+          description: UUID de la ubicación física (refrigerador, alacena, etc.)
+          example: "c4d5e6f7-g8h9-0123-4567-890abcdef123"
+      responses:
+        '200':
+          description: Productos filtrados por ubicación obtenidos con éxito
+        '400':
+          description: Falta el identificador de la ubicación
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
+        '500':
+          description: Error interno del servidor
+
+  /freshia/inventory/product-user/{id}:
+    get:
+      summary: Obtiene el detalle de un producto específico de la despensa
+      tags: [Despensa del Usuario]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: UUID del producto del usuario (product_user id)
+          example: "e9f8a7b6-c5d4-3210-9876-54321fedcba9"
+      responses:
+        '200':
+          description: Producto encontrado con éxito
+        '400':
+          description: Falta el identificador del producto
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
+        '404':
+          description: El producto no existe o no pertenece al usuario autenticado
+        '500':
+          description: Error interno del servidor
+
+    put:
+      summary: Actualiza parcialmente los datos de un producto de la despensa
+      tags: [Despensa del Usuario]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: UUID del producto a modificar
+          example: "e9f8a7b6-c5d4-3210-9876-54321fedcba9"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductUserUpdate'
+      responses:
+        '200':
+          description: Producto actualizado correctamente
+        '400':
+          description: Datos inválidos o faltantes
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
+        '404':
+          description: El producto no existe o no tienes autorización para modificarlo
+        '500':
+          description: Error interno del servidor
+
+    delete:
+      summary: Elimina un producto de la despensa del usuario
+      tags: [Despensa del Usuario]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: UUID del producto a eliminar
+          example: "e9f8a7b6-c5d4-3210-9876-54321fedcba9"
+      responses:
+        '200':
+          description: Producto eliminado correctamente
+        '400':
+          description: Falta el identificador del producto
+        '401':
+          description: Acceso denegado. Token inválido o no proporcionado.
+        '404':
+          description: El producto no existe o no pertenece al usuario autenticado
         '500':
           description: Error interno del servidor

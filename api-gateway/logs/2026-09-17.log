@@ -1,0 +1,5 @@
+{"level":30,"time":1789616109350,"pid":8348,"hostname":"Kevin","msg":"Documentación disponible en http://localhost:4000/api-docs"}
+{"level":30,"time":1789616109358,"pid":8348,"hostname":"Kevin","msg":"🚀 API Gateway de Freshia arrancando en http://localhost:4000"}
+{"level":50,"time":1789616219111,"pid":8348,"hostname":"Kevin","msg":"[Proxy Auth Error] "}
+{"level":30,"time":1789616252942,"pid":8348,"hostname":"Kevin","msg":"[Gateway Inventory] Locación eliminada con ID: ec455093-b237-49d4-8602-18a9e891719b"}
+{"level":30,"time":1789616266688,"pid":8348,"hostname":"Kevin","msg":"[Gateway Inventory] Locación eliminada con ID: 50cdc0ba-8518-4fa3-bb02-8eafc4a83c52"}

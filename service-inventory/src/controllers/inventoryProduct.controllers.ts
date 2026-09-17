@@ -13,9 +13,9 @@ class InventoryProductController {
     public createProduct = async (req: AuthRequest, res: Response): Promise<void> => {
         try {
             if (!req.user) throw new HttpError(401, "Error de autenticación. Usuario no encontrado en la petición.");
-            const { name, description, unit, defaultExpirationDays, categoryId, imageUrl} = req.body;
+            const { name, description, unit, defaultExpirationDays, refrigeratedExpirationDays, categoryId, imageUrl} = req.body;
 
-            const cleanData = { name, description, unit, defaultExpirationDays, categoryId,imageUrl };
+            const cleanData = { name, description, unit, defaultExpirationDays, categoryId,imageUrl,refrigeratedExpirationDays };
             const newProduct = await this.inventoryService.createProduct(cleanData);
 
             res.setHeader("X-Freshia-create-product-inventory", newProduct.id);
@@ -43,9 +43,9 @@ class InventoryProductController {
             
             // Extraemos el ID de la URL y los datos del cuerpo
             const { id } = req.params;
-            const { name, description, unit, defaultExpirationDays, categoryId,imageUrl } = req.body;
+            const { name, description, unit, defaultExpirationDays, refrigeratedExpirationDays, categoryId,imageUrl } = req.body;
 
-            const cleanData = { name, description, unit, defaultExpirationDays, categoryId,imageUrl };
+            const cleanData = { name, description, unit, defaultExpirationDays, refrigeratedExpirationDays, categoryId,imageUrl };
             const updateProduct = await this.inventoryService.updateProduct(id, cleanData);
 
             res.setHeader("X-Freshia-update-product-inventory", updateProduct.id);
@@ -138,12 +138,12 @@ class InventoryProductController {
         }
     };
 
-    public getProductsCategory = async (req: AuthRequest<{ categoryID: string, name: string }>, res: Response): Promise<void> => {
+    public getProductsCategory = async (req: AuthRequest<{ categoryID: string }>, res: Response): Promise<void> => {
         try {
             if (!req.user) throw new HttpError(401, "Error de autenticación. Usuario no encontrado en la petición.");
-            const { categoryID, name } = req.params;
+            const { categoryID } = req.params;
 
-            const products = await this.inventoryService.getProductsCategory(name, categoryID);
+            const products = await this.inventoryService.getProductsCategory(categoryID);
 
             res.status(200).json({
                 success: true,

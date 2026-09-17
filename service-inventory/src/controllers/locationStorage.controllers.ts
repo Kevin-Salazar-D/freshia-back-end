@@ -20,9 +20,9 @@ class LocationStorageController {
       }
       
       const userID = req.user.id_user; 
-      const { name } = req.body;
+      const { name, isRefrigerated } = req.body;
       
-      const cleanData = { name, userID };
+      const cleanData = { name, userID,isRefrigerated };
       const newLocation = await this.locationStorageService.createLocationStorage(cleanData);
       
       res.setHeader("X-Freshia-Location-Id", newLocation.id);
@@ -52,9 +52,9 @@ class LocationStorageController {
       }
       
       const userID = req.user.id_user; 
-      const { id, name } = req.body;
+      const { id, name, isRefrigerated } = req.body;
       
-      const cleanData = { name, userID };
+      const cleanData = { name, userID,isRefrigerated };
       
       await this.locationStorageService.updateLocationStorage(id, cleanData);
       
