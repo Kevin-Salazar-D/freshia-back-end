@@ -27,7 +27,6 @@ model LocationStorage {
   id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name String @db.VarChar(50)
   userID String @map("user_id") @db.Uuid
-  status Boolean @default(true)
   productUsers ProductUser[] 
   isRefrigerated Boolean  @default(false) @map("is_refrigerated")
   @@unique([name, userID]) 
@@ -66,7 +65,7 @@ model ProductUser {
 
   // Relaciones con las tablas locales
   inventoryProduct InventoryProduct @relation(fields: [inventoryProductId], references: [id])
-  locationStorage  LocationStorage  @relation(fields: [locationStorageId], references: [id])
+  locationStorage  LocationStorage  @relation(fields: [locationStorageId], references: [id],  onDelete: Cascade)
 
   @@map("product_users")
   @@schema("inventory")

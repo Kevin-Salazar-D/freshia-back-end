@@ -3,3 +3,15 @@
 {"level":50,"time":1789616219111,"pid":8348,"hostname":"Kevin","msg":"[Proxy Auth Error] "}
 {"level":30,"time":1789616252942,"pid":8348,"hostname":"Kevin","msg":"[Gateway Inventory] Locación eliminada con ID: ec455093-b237-49d4-8602-18a9e891719b"}
 {"level":30,"time":1789616266688,"pid":8348,"hostname":"Kevin","msg":"[Gateway Inventory] Locación eliminada con ID: 50cdc0ba-8518-4fa3-bb02-8eafc4a83c52"}
+{"level":30,"time":1789623994668,"pid":25344,"hostname":"Kevin","msg":"Documentación disponible en http://localhost:4000/api-docs"}
+{"level":30,"time":1789623994673,"pid":25344,"hostname":"Kevin","msg":"🚀 API Gateway de Freshia arrancando en http://localhost:4000"}
+{"level":30,"time":1789624492441,"pid":25344,"hostname":"Kevin","msg":"[Gateway Auth] Usuario ha ingresado con ID: edb6be8d-96c5-4585-b17a-4e862e2edcfe"}
+{"level":30,"time":1789625168497,"pid":25344,"hostname":"Kevin","msg":"[Gateway Auth] Usuario ha ingresado con ID: 411838af-82d8-42e0-8a72-f65447d0d431"}
+{"level":30,"time":1789658337282,"pid":34328,"hostname":"Kevin","msg":"Documentación disponible en http://localhost:4000/api-docs"}
+{"level":30,"time":1789658337288,"pid":34328,"hostname":"Kevin","msg":"🚀 API Gateway de Freshia arrancando en http://localhost:4000"}
+{"level":30,"time":1789659009863,"pid":34328,"hostname":"Kevin","msg":"[Gateway Auth] Usuario ha ingresado con ID: 411838af-82d8-42e0-8a72-f65447d0d431"}
+{"level":30,"time":1789667246315,"pid":34328,"hostname":"Kevin","msg":"[Gateway Auth] Usuario ha ingresado con ID: edb6be8d-96c5-4585-b17a-4e862e2edcfe"}
+{"level":30,"time":1789668261949,"pid":34328,"hostname":"Kevin","msg":"[Gateway Auth] Usuario ha ingresado con ID: edb6be8d-96c5-4585-b17a-4e862e2edcfe"}
+{"level":30,"time":1789668476589,"pid":34328,"hostname":"Kevin","msg":"[Gateway Auth] Usuario creado con ID: 32915f54-96c1-40d1-91ca-6f9747bf744b"}
+{"level":30,"time":1789668746725,"pid":34328,"hostname":"Kevin","msg":"[Gateway Auth] Usuario ha ingresado con ID: edb6be8d-96c5-4585-b17a-4e862e2edcfe"}
+{"level":30,"time":1789670095836,"pid":34328,"hostname":"Kevin","msg":"[Gateway Auth] Usuario ha ingresado con ID: 411838af-82d8-42e0-8a72-f65447d0d431"}
