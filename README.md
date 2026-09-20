@@ -21,11 +21,27 @@ Se ha completado la fase inicial de la infraestructura. Actualmente contamos con
 * **Gestor de Paquetes:** pnpm
 * **Herramientas:** Pino, Morgan, Swagger UI
 
+
+## Versión 1.0.0 (Estable) — 20/09/2026
+###  Novedades Principales
+
+* **Arquitectura Basada en Eventos (EDA):** Implementación de comunicación asíncrona mediante **Redis Streams** (`freshia.events`) y *Consumer Groups*, eliminando el acoplamiento HTTP directo entre `service-auth` (emisor) y `service-inventory` (consumidor).
+* **Aprovisionamiento Automático de Ubicaciones (`USER_CREATED`):** Creación reactiva de los espacios de almacenamiento base (*Refri principal*, *Congelador* y *Alacena*) inmediatamente después de que un usuario completa su registro, garantizando respuesta sin latencia adicional en autenticación.
+
+### Resiliencia e Infraestructura
+
+* **Worker en Segundo Plano (`RedisWorker`):**
+  * Confirmación (`XACK`) ejecutada únicamente tras la inserción exitosa de registros en PostgreSQL vía Prisma.
+  * Tolerancia a fallos: retención de mensajes en estado *pending* ante errores de conexión o datos inválidos para asegurar cero pérdida de eventos.
+* **Orquestación Modular (`App`):** Estandarización de la inicialización de Express, inyección de dependencias, middlewares y configuración Swagger dentro de una clase controladora central.
+* **Cierre Controlado (*Graceful Shutdown*):** Captura de señales del sistema operativo (`SIGINT`, `SIGTERM`) para finalizar peticiones activas, detener el worker y cerrar sockets de Redis ordenadamente.
+* **Logging Estructurado:** Integración de **Pino** y `pino-pretty` con metadatos fijos por servicio (`service-auth` y `service-inventory`) para trazabilidad unificada en consola y producción.
+
 ### **[BETA 5.0.0]** - 17/09/2026
 **REFACTORIZACION DEL MODULO LOCACION**
 
 * **Transición a borrado definitivo y eliminación en cascada (`LocationStorage`):** Se abandonó el borrado lógico (`status`), aplicando la migración para remover dicha columna de la base de datos y configurando la regla `onDelete: Cascade` en la relación con `ProductUser`, garantizando la limpieza física e íntegra de los productos asociados al eliminar un espacio de almacenamiento.
-S
+
 ### **[BETA 4.6.0]** - 16/09/2026
 **Fix de enpoitns y refactorizaciones**
 * **Corrección en endpoints de búsqueda por nombre y categoría (`ProductInventory`):** Se refactorizó la lógica de búsqueda para admitir coincidencias parciales sin distinción entre mayúsculas, minúsculas o acentos. Además, se implementó la validación preventiva de duplicados (verifyProduct) tanto en creación como en actualización, y se sanitizaron y normalizaron las entradas de texto para asegurar la consistencia del catálogo maestro. Se agregaron los campos para la logica de las caducaciones del sistema de freshia

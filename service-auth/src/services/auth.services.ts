@@ -1,4 +1,5 @@
-import { AuthRepository } from "../repositories/auth.repository.js";
+import type{ AuthRepository } from "../repositories/auth.repository.js";
+import type RedisPublisher from "../../infrastructure/redis/redis.publisher.js";
 import type { CreateAccount, LoginUser, CheckSesion, DataUnique } from "../interfaces/auth.types.js";
 import { verifyUser } from "../utils/auth.verify.js";
 import { HttpError } from "../utils/http.error.js";
@@ -9,10 +10,12 @@ class AuthService {
     
   // declaracion del atributo del repositorio
   private repositoryDB: AuthRepository;
+  private redisPublisher: RedisPublisher
 
   // constructor para inyectar la dependencia
-  constructor(authRepository: AuthRepository){
+  constructor(authRepository: AuthRepository, redisPub: RedisPublisher){
     this.repositoryDB = authRepository;
+    this.redisPublisher = redisPub;
   }
 
   public async registerUser(data: CreateAccount) {
@@ -39,6 +42,13 @@ class AuthService {
 
     // creamos la cuenta
     const newUser = await this.repositoryDB.createAccount(dataToSave)
+
+    //pubicamos ya que se creo un usuario
+    await this.redisPublisher.publishEvent(
+        "freshia.events",
+        "USER_CREATED",
+        { id_user: newUser.id }
+    );
 
     // formateamos el objeto de token
     const dataToken = {
