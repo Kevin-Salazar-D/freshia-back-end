@@ -22,6 +22,11 @@ Se ha completado la fase inicial de la infraestructura. Actualmente contamos con
 * **Herramientas:** Pino, Morgan, Swagger UI
 
 
+## Versión 1.0.01 (Estable) — 20/09/2026
+###  Novedades Principales
+
+* **Respuessta de endpoint:** El endpoint de `UpdateLocation` ya regriesa la variable `isRefrigerated`con el objetivo de mantener consitencia en los datos de repsuesta de los endpoints .
+
 ## Versión 1.0.0 (Estable) — 20/09/2026
 ###  Novedades Principales
 

@@ -63,7 +63,7 @@ class LocationStorageController {
       res.status(200).json({ 
         status: "success", 
         message: "Locación actualizada correctamente",
-        data: { id, name } 
+        data: { id, name, isRefrigerated } 
       });
 
     } catch (error: unknown) {
