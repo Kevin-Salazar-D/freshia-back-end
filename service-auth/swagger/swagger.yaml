@@ -148,9 +148,6 @@ paths:
                 email:
                   type: string
                   example: "kevin.nuevo@example.com"
-                password:
-                  type: string
-                  example: "nuevaPassword123"
                 phoneNumber:
                   type: string
                   example: "3312345678"

@@ -29,18 +29,31 @@ class UserRepository {
 
   
   // actualizar el perfil del usuario
-  public updateUser = async (id: string, data: UpdateUser): Promise<User> => {
+  public updateUser = async (id: string, data: UpdateUser) => {
     const updatedUser = await this.databasePrisma.user.update({
       where: {
-        id: id
+        id: id,
       },
       data: {
-        ...data
-      }
-    });
-  
-    return updatedUser; 
-  }
+        ...data,
+      },
+      select: {
+        id: true,
+        username: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        phoneNumber: true,
+        expoPushToken: true,
+        suscriptionType: true,
+        isActive:true,
+        createdAt: true,
+        updatedAt: true,
+    },
+  });
+
+  return updatedUser;
+};
 
   public getStatusAccount = async (id: string): Promise<boolean | null> => {
     const userStatus = await this.databasePrisma.user.findUnique({

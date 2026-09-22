@@ -21,6 +21,11 @@ Se ha completado la fase inicial de la infraestructura. Actualmente contamos con
 * **Gestor de Paquetes:** pnpm
 * **Herramientas:** Pino, Morgan, Swagger UI
 
+## Versión 1.0.3 (Estable) — 22/09/2026
+###  Novedades Principales
+
+* **Respuessta de endpoint:** El modulo `Auth` se refactorizo y se cambio la respuesta de los enpoiints con el campo `password`.
+
 
 ## Versión 1.0.2 (Estable) — 20/09/2026
 ###  Novedades Principales

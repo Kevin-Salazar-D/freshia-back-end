@@ -69,13 +69,13 @@ class AuthController {
       };
 
       //ingresamos a la cuenta
-      const { user, token } = await this.authService.login(cleanData);
-      res.setHeader("X-Freshia-User-Id", user.id);
+      const { userWithoutPassword, token } = await this.authService.login(cleanData);
+      res.setHeader("X-Freshia-User-Id", userWithoutPassword.id);
 
       res.status(200).json({
         success: true,
         message: "Has entrado correctamente a tu cuenta",
-        user: user,
+        user: userWithoutPassword,
         token: token,
       });
     } catch (error: unknown) {

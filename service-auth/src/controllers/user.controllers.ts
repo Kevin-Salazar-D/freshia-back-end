@@ -13,7 +13,7 @@ class UserController {
   public updateAccount = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
    
-      const { username, email, password, firstName, lastName, phoneNumber } = req.body;
+      const { username, email, firstName, lastName, phoneNumber } = req.body;
 
        if (!req.user) {
         throw new HttpError(401, "Error de autenticación. Usuario no encontrado en la petición.");
@@ -25,7 +25,6 @@ class UserController {
       const cleanData = {
         username,
         email,
-        password,
         firstName,
         lastName,
         phoneNumber
@@ -33,7 +32,7 @@ class UserController {
 
       const updateUser = await this.userService.updateUser(idUser, cleanData);
 
-      res.setHeader("X-Freshia-User-Id", updateUser.id);
+      res.setHeader("X-Freshia-User-Id", idUser);
 
       res.status(200).json({
         success: true,
