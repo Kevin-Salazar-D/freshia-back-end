@@ -1,4 +1,4 @@
-import type { LocationStorageInterfaz, LocationStorage } from "../interfaces/inventory.interfaces.js";
+import type { LocationStorageInterfaz, LocationStorageGet } from "../interfaces/inventory.interfaces.js";
 import type LocationStorageRepository from "../repository/locationStorage.repository.js";
 import { HttpError } from "../utils/http.error.js";
 
@@ -9,7 +9,7 @@ class LocationStorageService {
         this.locationRepository = locationRepository;
     }
 
-    public async createLocationStorage(data: LocationStorageInterfaz): Promise<LocationStorage> {
+    public async createLocationStorage(data: LocationStorageInterfaz): Promise<LocationStorageGet> {
         if (!data.name || !data.userID) {
             throw new HttpError(400, "Error: no se proporcionó un nombre o usuario para la nueva locación.");
         }
@@ -43,7 +43,7 @@ class LocationStorageService {
         return wasDeleted;
     }
 
-    public async getLocationStorage(userID: string): Promise<LocationStorage[]> {
+    public async getLocationStorage(userID: string): Promise<LocationStorageGet[]> {
         if (!userID) {
             throw new HttpError(400, "Error: se requiere el identificador del usuario.");
         }

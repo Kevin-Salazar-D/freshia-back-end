@@ -9,7 +9,8 @@ import type { Request } from "express";
 type CategoryInterfaz = Omit<Category, "id">;
 
 //-----interfaces de locationStorage
-type LocationStorageInterfaz = Omit<LocationStorage, "id" | "status">;
+type LocationStorageInterfaz = Omit<LocationStorage, "id">;
+type LocationStorageGet = Omit<LocationStorage, "userID">;
 
 //-----interfaces de InventoryProduct
 type InventoryProductInterfaz = Omit<InventoryProduct, "id" |"status">
@@ -92,6 +93,7 @@ export type{
     CategoryInterfaz,
     LocationStorageInterfaz,
     LocationStorage,
+    LocationStorageGet,
     InventoryProduct,
     InventoryProductInterfaz,
     UpdateInventoryProduct,
