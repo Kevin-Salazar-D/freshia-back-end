@@ -34,7 +34,7 @@ type CreateAccount = Omit<User, 'id' | 'suscriptionType' | 'expoPushToken' | 'is
 type LoginUser = Pick<User,  'email' | 'password' | 'username'>
 
 //actualizar datos del usuario para que puedan ser opcinales usamos partial
-type UpdateUser = Partial<Omit<User, 'id' | 'suscriptionType' | 'expoPushToken' | 'isActive'>>;
+type UpdateUser = Partial<Omit<User, 'id' |  'password' | 'suscriptionType' | 'expoPushToken' | 'isActive'>>;
 
 //borrado inteligente con status
 type DeleteUser = Pick<User, 'isActive'>;

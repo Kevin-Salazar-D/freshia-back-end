@@ -25,13 +25,6 @@ class UserService {
         "Email o username ya están registrados. Ingrese otro",
       );
     }
-
-    // Si mandaron un password nuevo, lo encriptamos antes de guardar
-    if (data.password) {
-      const saltHash = await bcrypt.genSalt(10);
-      data.password = await bcrypt.hash(data.password, saltHash);
-    }
-
     // Actualizamos los datos del usuario
     const updatedUser = await this.repositoryDB.updateUser(id, data);
 

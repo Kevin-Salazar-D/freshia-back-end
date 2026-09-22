@@ -16,7 +16,7 @@ class AuthRepository {
   }
 
   // validar si existe un usuario (Ideal para Login)
-  public checkUserExists = async (
+    public checkUserExists = async (
     email: string,
     username: string,
   ): Promise<User | null> => {
@@ -30,15 +30,29 @@ class AuthRepository {
   };
 
   // crear una cuenta
-  public createAccount = async (data: CreateAccount): Promise<User> => {
-    const newUser = await this.databasePrisma.user.create({
-      data: {
-        ...data,
-      },
-    });
+ public createAccount = async (data: CreateAccount): Promise<Omit<User, 'password'>> => {
+  const newUser = await this.databasePrisma.user.create({
+    data: {
+      ...data,
+    },
+    select: {
+      id: true,
+      username: true,
+      firstName: true,
+      lastName: true,
+      email: true,
+      phoneNumber: true,
+      expoPushToken: true,
+      suscriptionType: true,
+      isActive: true,
+      createdAt: true,
+      updatedAt: true,
+      // Al omitir password aquí, la base de datos nunca lo retorna
+    },
+  });
 
-    return newUser;
-  };
+  return newUser;
+};
 
   //obtener los datos mas importantes del usuario
   public getProfileUser = async (id: string): Promise<CheckSesion | null> => {
@@ -46,15 +60,19 @@ class AuthRepository {
       where: {
         id: id,
       },
-      select: {
+       select: {
         id: true,
         username: true,
         firstName: true,
         lastName: true,
         email: true,
         phoneNumber: true,
+        expoPushToken: true,
         suscriptionType: true,
-      },
+        isActive:true,
+        createdAt: true,
+        updatedAt: true,
+    },
     });
 
     // 2. Retornamos el resultado (puede ser el objeto o null)

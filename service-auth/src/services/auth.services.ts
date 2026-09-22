@@ -86,12 +86,14 @@ class AuthService {
         email: user.email,
         suscriptionType: user.suscriptionType 
     };
-
+  
+    //quitamos el password
+     const { password, ...userWithoutPassword } = user;
     // crear el token de autorizacion
     const token = generateTokenSesion(dataToken)
 
     return {
-      user,
+      userWithoutPassword,
       token
     };
   }
