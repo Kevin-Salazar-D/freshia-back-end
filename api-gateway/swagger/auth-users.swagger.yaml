@@ -1,3 +1,10 @@
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
 paths:
   /freshia/auth/register:
     post:
@@ -30,7 +37,7 @@ paths:
                   example: "3312345678"
       responses:
         '201':
-          description: Usuario creado exitosamente
+          description: Usuario creado exitosamente (Devuelve datos y Token)
         '400':
           description: Error en los datos enviados
         '409':
@@ -61,7 +68,7 @@ paths:
                   example: "password123"
       responses:
         '200':
-          description: Login exitoso, devuelve los datos del usuario y el token
+          description: Login exitoso, devuelve los datos del usuario y el token JWT
         '401':
           description: Credenciales inválidas
         '404':
@@ -92,7 +99,7 @@ paths:
               description: "Envía al menos uno de los campos para verificar su disponibilidad en la base de datos."
       responses:
         '200':
-          description: Validación completada. El status indicará 'true' si está ocupado o 'false' si está disponible.
+          description: Validación completada. El status indicará 'true' si ya está en uso, o 'false' si está disponible.
         '400':
           description: Error, datos vacíos. Se debe enviar al menos un campo.
         '500':
@@ -115,6 +122,7 @@ paths:
           description: Usuario no encontrado en el sistema
         '500':
           description: Error interno del servidor
+
   /freshia/users/update:
     patch:
       summary: Actualiza los datos del perfil de un usuario
@@ -140,9 +148,6 @@ paths:
                 email:
                   type: string
                   example: "kevin.nuevo@example.com"
-                password:
-                  type: string
-                  example: "nuevaPassword123"
                 phoneNumber:
                   type: string
                   example: "3312345678"
@@ -152,7 +157,7 @@ paths:
         '401':
           description: Acceso denegado. Token inválido o no proporcionado.
         '409':
-          description: Email y username ya están registrados por otra cuenta.
+          description: Email y username ya están registrados. Ingrese otro.
         '500':
           description: Error interno del servidor
 
