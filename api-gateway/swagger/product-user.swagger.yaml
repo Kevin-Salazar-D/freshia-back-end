@@ -1,39 +1,55 @@
 components:
   schemas:
-    # Schema para la creación/actualización de un Producto del Usuario
+    # Schema para la creación de un Producto del Usuario (Entrada desde la App Móvil)
     ProductUserInput:
       type: object
+      required:
+        - quantity
+        - inventoryProductId
+        - locationStorageId
       properties:
         quantity:
           type: number
+          minimum: 1
+          description: Cantidad de unidades o peso del producto
           example: 3
-        expirationDate:
-          type: string
-          format: date-time
-          example: "2026-09-20T00:00:00.000Z"
+        daysElapsed:
+          type: integer
+          minimum: 0
+          default: 0
+          description: Días transcurridos desde la adquisición (0 = hoy). El backend calcula la fecha exacta en UTC.
+          example: 0
         inventoryProductId:
           type: string
+          format: uuid
+          description: UUID del producto del catálogo maestro
           example: "a1b2c3d4-e5f6-7890-1234-56789abcdef0"
         locationStorageId:
           type: string
+          format: uuid
+          description: UUID de la ubicación física de almacenamiento (refrigerador, alacena, etc.)
           example: "c4d5e6f7-g8h9-0123-4567-890abcdef123"
 
-    # Schema para la actualización parcial
+    # Schema para la actualización parcial (Permite modificar caducidad manualmente)
     ProductUserUpdate:
       type: object
       properties:
         quantity:
           type: number
+          minimum: 1
           example: 5
         expirationDate:
           type: string
           format: date-time
-          example: "2026-09-25T00:00:00.000Z"
+          description: Fecha de expiración en formato ISO 8601
+          example: "2026-10-15T00:00:00.000Z"
         inventoryProductId:
           type: string
+          format: uuid
           example: "a1b2c3d4-e5f6-7890-1234-56789abcdef0"
         locationStorageId:
           type: string
+          format: uuid
           example: "c4d5e6f7-g8h9-0123-4567-890abcdef123"
 
 paths:
@@ -56,6 +72,7 @@ paths:
 
     post:
       summary: Registra uno o varios productos en la despensa (manual o por lote)
+      description: Calcula automáticamente la fecha de expiración sumando los días restantes según el espacio (refrigerado o ambiente) y restando daysElapsed.
       tags: [Despensa del Usuario]
       security:
         - bearerAuth: []
@@ -76,6 +93,8 @@ paths:
           description: Datos inválidos o faltantes en el cuerpo de la petición
         '401':
           description: Acceso denegado. Token inválido o no proporcionado.
+        '404':
+          description: La locación o el producto base no existen
         '500':
           description: Error interno del servidor
 
@@ -105,13 +124,14 @@ paths:
           required: true
           schema:
             type: string
+            format: uuid
           description: UUID de la categoría
           example: "a1b2c3d4-e5f6-7890-1234-56789abcdef0"
       responses:
         '200':
           description: Productos filtrados por categoría obtenidos con éxito
         '400':
-          description: Falta el identificador de la categoría
+          description: Falta el identificador de la categoría o formato inválido
         '401':
           description: Acceso denegado. Token inválido o no proporcionado.
         '500':
@@ -129,13 +149,14 @@ paths:
           required: true
           schema:
             type: string
+            format: uuid
           description: UUID de la ubicación física (refrigerador, alacena, etc.)
           example: "c4d5e6f7-g8h9-0123-4567-890abcdef123"
       responses:
         '200':
           description: Productos filtrados por ubicación obtenidos con éxito
         '400':
-          description: Falta el identificador de la ubicación
+          description: Falta el identificador de la ubicación o formato inválido
         '401':
           description: Acceso denegado. Token inválido o no proporcionado.
         '500':
@@ -153,13 +174,14 @@ paths:
           required: true
           schema:
             type: string
+            format: uuid
           description: UUID del producto del usuario (product_user id)
           example: "e9f8a7b6-c5d4-3210-9876-54321fedcba9"
       responses:
         '200':
           description: Producto encontrado con éxito
         '400':
-          description: Falta el identificador del producto
+          description: Identificador no válido
         '401':
           description: Acceso denegado. Token inválido o no proporcionado.
         '404':
@@ -168,7 +190,7 @@ paths:
           description: Error interno del servidor
 
     put:
-      summary: Actualiza parcialmente los datos de un producto de la despensa
+      summary: Actualiza manualmente los datos de un producto de la despensa
       tags: [Despensa del Usuario]
       security:
         - bearerAuth: []
@@ -178,6 +200,7 @@ paths:
           required: true
           schema:
             type: string
+            format: uuid
           description: UUID del producto a modificar
           example: "e9f8a7b6-c5d4-3210-9876-54321fedcba9"
       requestBody:
@@ -209,13 +232,14 @@ paths:
           required: true
           schema:
             type: string
+            format: uuid
           description: UUID del producto a eliminar
           example: "e9f8a7b6-c5d4-3210-9876-54321fedcba9"
       responses:
         '200':
           description: Producto eliminado correctamente
         '400':
-          description: Falta el identificador del producto
+          description: Falta el identificador del producto o formato inválido
         '401':
           description: Acceso denegado. Token inválido o no proporcionado.
         '404':

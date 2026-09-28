@@ -1,0 +1,19 @@
+{"level":30,"time":1790616652166,"pid":38468,"hostname":"Kevin","msg":"Documentación disponible en http://localhost:4000/api-docs"}
+{"level":30,"time":1790616652173,"pid":38468,"hostname":"Kevin","msg":"🚀 API Gateway de Freshia arrancando en http://localhost:4000"}
+{"level":30,"time":1790616683860,"pid":38468,"hostname":"Kevin","msg":"[Gateway Auth] Usuario ha ingresado con ID: 411838af-82d8-42e0-8a72-f65447d0d431"}
+{"level":30,"time":1790616797192,"pid":38468,"hostname":"Kevin","msg":"[Gateway Inventory] Nuevo(s) producto(s) agregado(s) a la despensa del usuario: Desconocido"}
+{"level":30,"time":1790617534961,"pid":38468,"hostname":"Kevin","msg":"[Gateway Inventory] Producto eliminado de la despensa con ID: undefined"}
+{"level":30,"time":1790619806432,"pid":38468,"hostname":"Kevin","msg":"[Gateway Auth] Usuario ha ingresado con ID: 411838af-82d8-42e0-8a72-f65447d0d431"}
+{"level":30,"time":1790619927715,"pid":38468,"hostname":"Kevin","msg":"[Gateway Inventory] Nuevo(s) producto(s) agregado(s) a la despensa del usuario: Desconocido"}
+{"level":30,"time":1790620204136,"pid":38468,"hostname":"Kevin","msg":"[Gateway Inventory] Producto eliminado de la despensa con ID: undefined"}
+{"level":30,"time":1790620224258,"pid":38468,"hostname":"Kevin","msg":"[Gateway Inventory] Nuevo(s) producto(s) agregado(s) a la despensa del usuario: Desconocido"}
+{"level":30,"time":1790620235149,"pid":38468,"hostname":"Kevin","msg":"[Gateway Inventory] Nuevo(s) producto(s) agregado(s) a la despensa del usuario: Desconocido"}
+{"level":30,"time":1790621371511,"pid":25040,"hostname":"Kevin","msg":"Documentación disponible en http://localhost:4000/api-docs"}
+{"level":30,"time":1790621371518,"pid":25040,"hostname":"Kevin","msg":"🚀 API Gateway de Freshia arrancando en http://localhost:4000"}
+{"level":30,"time":1790621548918,"pid":25040,"hostname":"Kevin","msg":"[Gateway Auth] Usuario ha ingresado con ID: e707cb10-c096-4007-9e2e-84e8b67f3f08"}
+{"level":30,"time":1790623333225,"pid":3040,"hostname":"Kevin","msg":"Documentación disponible en http://localhost:4000/api-docs"}
+{"level":30,"time":1790623333229,"pid":3040,"hostname":"Kevin","msg":"🚀 API Gateway de Freshia arrancando en http://localhost:4000"}
+{"level":30,"time":1790623511791,"pid":3040,"hostname":"Kevin","msg":"[Gateway Inventory] Nuevo(s) producto(s) agregado(s) a la despensa del usuario: Desconocido"}
+{"level":30,"time":1790623558258,"pid":3040,"hostname":"Kevin","msg":"[Gateway Auth] Usuario ha ingresado con ID: e707cb10-c096-4007-9e2e-84e8b67f3f08"}
+{"level":30,"time":1790623628164,"pid":3040,"hostname":"Kevin","msg":"[Gateway Inventory] Nuevo(s) producto(s) agregado(s) a la despensa del usuario: Desconocido"}
+{"level":30,"time":1790625508055,"pid":3040,"hostname":"Kevin","msg":"[Gateway Inventory] Nuevo(s) producto(s) agregado(s) a la despensa del usuario: Desconocido"}

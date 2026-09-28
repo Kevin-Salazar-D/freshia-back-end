@@ -21,6 +21,28 @@ Se ha completado la fase inicial de la infraestructura. Actualmente contamos con
 * **Gestor de Paquetes:** pnpm
 * **Herramientas:** Pino, Morgan, Swagger UI
 
+## Versión 1.1.1 (Estable) — 28/09/2026
+### Novedades Principales
+
+* **Registro de alimentos por lote (Batch Processing):**
+  * Implementación del guardado masivo y unitario de alimentos en la despensa personal (`ProductUser`) mediante el endpoint `POST /freshia/inventory/product-user`.
+  * Optimización de rendimiento en el backend eliminando el problema de consultas $N+1$ mediante el uso de `Promise.all` y estructuras `Map` para resolución de dependencias en $O(1)$.
+
+* **Cálculo dinámico y automatizado de caducidad:**
+  * Estimación automática de vida útil basada en el tipo de espacio de almacenamiento (`isRefrigerated`), seleccionando entre `refrigeratedExpirationDays` y `defaultExpirationDays` del catálogo maestro.
+  * Procesamiento de días transcurridos (`daysElapsed`) para deducir el tiempo restante del alimento al momento del registro.
+  * Normalización absoluta de fechas en formato UTC (`Date.UTC` / `@db.Date`) a medianoche para evitar discrepancias por zonas horarias locales.
+
+* **Refactorización de arquitectura y desacoplamiento de DTOs:**
+  * Separación estricta entre el contrato de transferencia de entrada (`CreateProductUser`, que recibe `daysElapsed`) y la interfaz de persistencia de base de datos (`ProductUserInterfaz`, que contiene `expirationDate`).
+  * Inyección de dependencias consolidada en `ProductUserService` articulando `ProductUserRepository`, `LocationStorageRepository` e `InventoryProductRepository`.
+
+* **Estandarización de respuestas HTTP:**
+  * Homogeneización del formato de respuesta en los controladores de inventario utilizando la propiedad booleana `status: true` para operaciones exitosas (códigos 200 y 201) y `status: false` para excepciones y errores de servidor.
+
+* **Sincronización en documentación OpenAPI / Swagger:**
+  * Actualización de los contratos en el API Gateway y microservicio de inventario (`ProductUserInput` y `ProductUserUpdate`) incorporando el campo `daysElapsed`, validaciones de valores mínimos y tipado estricto con formato UUID.
+
 ## Versión 1.0.3 (Estable) — 22/09/2026
 ###  Novedades Principales
 

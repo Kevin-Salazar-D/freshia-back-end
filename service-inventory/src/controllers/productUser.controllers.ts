@@ -1,9 +1,5 @@
 import type { Response } from "express";
-import type { 
-  AuthRequest, 
-  ProductUserInterfaz, 
-  UpdateProductUserData 
-} from "../interfaces/inventory.interfaces.js";
+import type { AuthRequest, CreateProductUser,UpdateProductUserData} from "../interfaces/inventory.interfaces.js";
 import type ProductUserService  from "../services/productUser.services.js";
 import { HttpError } from "../utils/http.error.js";
 
@@ -15,39 +11,44 @@ class ProductUserController {
   }
 
   public createProductUser = async (req: AuthRequest, res: Response): Promise<void> => {
-    try {
-      if (!req.user) throw new HttpError(401, "Error de autenticación. Usuario no encontrado en la petición.");
-      
-      const body = req.body;
-      if (!body) throw new HttpError(400, "El cuerpo de la petición es requerido");
-
-      const userId = req.user.id_user;
-      const productsList = Array.isArray(body) ? body : [body];
-
-      const cleanData: ProductUserInterfaz[] = productsList.map(item => ({
-        quantity: Number(item.quantity),
-        expirationDate: item.expirationDate,
-        userId: userId,
-        inventoryProductId: item.inventoryProductId,
-        locationStorageId: item.locationStorageId
-      }));
-
-      const newProducts = await this.productService.createProductUser(cleanData);
-
-      res.status(201).json({ 
-        status: "success", 
-        message: "Producto(s) agregado(s) correctamente",
-        data: newProducts 
-      });
-    } catch (error) {
-      if (error instanceof HttpError) {
-        res.status(error.statusCode).json(error.formatErrorJson());
-        return;
-      }
-      res.status(500).json({ success: false, message: "Error interno del servidor" });
+  try {
+    if (!req.user) {
+      throw new HttpError(401, "Error de autenticación. Usuario no encontrado en la petición.");
     }
-  };
+    
+    const body = req.body;
+    // Valida que el body exista y que no sea un objeto o arreglo vacío {} / []
+    if (!body || (Array.isArray(body) && body.length === 0) || (typeof body === "object" && Object.keys(body).length === 0)) {
+      throw new HttpError(400, "El cuerpo de la petición es requerido");
+    }
 
+    const userId = req.user.id_user;
+    const productsList = Array.isArray(body) ? body : [body];
+
+    // Mapeo seguro protegiendo contra NaN
+    const cleanData: CreateProductUser[] = productsList.map((item) => ({
+      quantity: Number(item.quantity ?? 0),
+      daysElapsed: Number(item.daysElapsed ?? 0),
+      userId: userId,
+      inventoryProductId: item.inventoryProductId,
+      locationStorageId: item.locationStorageId,
+    }));
+
+    const newProducts = await this.productService.createProductUser(cleanData);
+
+    res.status(201).json({ 
+      status: "success", 
+      message: "Producto(s) agregado(s) correctamente",
+      data: newProducts 
+    });
+  } catch (error) {
+    if (error instanceof HttpError) {
+      res.status(error.statusCode).json(error.formatErrorJson());
+      return;
+    }
+    res.status(500).json({ success: false, message: "Error interno del servidor" });
+  }
+};
   public updateProductUser = async (req: AuthRequest<{ id: string }>, res: Response): Promise<void> => {
     try {
       if (!req.user) throw new HttpError(401, "No tienes permiso para ejecutar esta acción");
@@ -93,7 +94,6 @@ class ProductUserController {
       res.status(200).json({
         status: "success",
         message: "El producto ha sido eliminado correctamente",
-        data: deleteProduct
       });
     } catch (error) {
       if (error instanceof HttpError) {

@@ -11,12 +11,18 @@ type CategoryInterfaz = Omit<Category, "id">;
 //-----interfaces de locationStorage
 type LocationStorageInterfaz = Omit<LocationStorage, "id">;
 type LocationStorageGet = Omit<LocationStorage, "userID">;
+type LocationStatusRefrigeration = Pick<LocationStorage, "isRefrigerated">
 
 //-----interfaces de InventoryProduct
 type InventoryProductInterfaz = Omit<InventoryProduct, "id" |"status">
-type ProductUserInterfaz = Omit<ProductUser, "id">
-type UpdateProductUserData = Partial<Omit<ProductUser, "id" | "userId">>;
+type InventoryProductExpiration = Pick<InventoryProduct, "id" |"defaultExpirationDays" | "refrigeratedExpirationDays">
 type UpdateInventoryProduct = Partial<Omit<InventoryProduct, "status"|"id">>;
+
+type UpdateProductUserData = Partial<Omit<ProductUser, "id" | "userId">>;
+type CreateProductUser = Omit<ProductUser, "id" | "expirationDate"> & {
+  daysElapsed: number;
+};
+type ProductUserInterfaz = Omit<ProductUser, "id">;
 // asi para hacer un join entre inventario y categoria
 type InventoryProductWithCategory = Prisma.InventoryProductGetPayload<{
     include: {
@@ -94,14 +100,17 @@ export type{
     LocationStorageInterfaz,
     LocationStorage,
     LocationStorageGet,
+    LocationStatusRefrigeration,
+    InventoryProductExpiration,
     InventoryProduct,
     InventoryProductInterfaz,
     UpdateInventoryProduct,
     InventoryProductWithCategory,
     ProductUser,
-    ProductUserInterfaz,
+    CreateProductUser,
     UpdateProductUserData,
     ProductUserAllDetails,
+    ProductUserInterfaz,
     ProductDetails,
     TokenPayload,
     AuthRequest

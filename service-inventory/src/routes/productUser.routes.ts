@@ -2,7 +2,7 @@ import { Router } from "express";
 import type ProductUserController from "../controllers/productUser.controllers.js";
 import { verifyTokenAuthorization } from "../middlewares/auth.inventory.middlewer.js";
 
-class ProductInventaryRouter {
+class ProductuUserInventoryRoute {
   private productUser: ProductUserController;
   private router: Router;
 
@@ -48,5 +48,5 @@ class ProductInventaryRouter {
 }
 
 export {
-  ProductInventaryRouter
+  ProductuUserInventoryRoute
 };

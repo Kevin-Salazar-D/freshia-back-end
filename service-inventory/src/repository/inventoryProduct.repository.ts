@@ -1,7 +1,7 @@
 //parte del inventario que CONTIENE TODOS LOS DATOS DE LAS FRUTAS, VERDURAS DE FRESHIA
 import { PrismaClient } from "@prisma/client";
 import type { InventoryProduct } from "@prisma/client";
-import type { InventoryProductInterfaz, UpdateInventoryProduct, InventoryProductWithCategory } from "../interfaces/inventory.interfaces.js";
+import type { InventoryProductInterfaz, UpdateInventoryProduct, InventoryProductWithCategory, InventoryProductExpiration } from "../interfaces/inventory.interfaces.js";
 
 class InventoryProductRepository {
 
@@ -111,6 +111,29 @@ class InventoryProductRepository {
   
         return count > 0;
     }
+
+    public getProductsByIdsExpiration = async (ids: string[]):Promise<InventoryProductExpiration[]> =>{
+        return await this.prismaDB.inventoryProduct.findMany({
+            where: {
+                id: { in: ids },
+                status: true,
+            },
+            select: {
+                id: true,
+                defaultExpirationDays: true,
+                refrigeratedExpirationDays: true,
+            },
+    });
+    };
+
+    public getProductById = async (id: string): Promise<InventoryProduct | null> => {
+        return await this.prismaDB.inventoryProduct.findFirst({
+            where: {
+            id,
+            status: true,
+        },
+        });
+    };
 
 }
 
