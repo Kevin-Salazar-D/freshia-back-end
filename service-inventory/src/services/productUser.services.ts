@@ -1,7 +1,11 @@
 // SERVICIO: LOGICA DE NEGOCIO PARA PRODUCT USER
 import type ProductUserRepository from "../repository/productUser.repository.js";
+import type LocationStorageRepository from "../repository/locationStorage.repository.js";
+import type InventoryProductRepository from "../repository/inventoryProduct.repository.js";
+import calculateExpirationDate from "../utils/calculateExpirationDate.utils.js";
 import type { 
-  ProductUserInterfaz, 
+  CreateProductUser, 
+  ProductUserInterfaz,
   ProductUser, 
   UpdateProductUserData, 
   ProductUserAllDetails, 
@@ -11,45 +15,94 @@ import { HttpError } from "../utils/http.error.js";
 
 class ProductUserService {
   private productUserRepository: ProductUserRepository;
+  private locationStorageRepository: LocationStorageRepository;
+  private inventoryProductRepository: InventoryProductRepository;
 
-  constructor(productUserRepository: ProductUserRepository) {
+  constructor(
+    productUserRepository: ProductUserRepository, 
+    locationStorageRepository: LocationStorageRepository,
+    inventoryProductRepository: InventoryProductRepository
+  ) {
     this.productUserRepository = productUserRepository;
+    this.locationStorageRepository = locationStorageRepository;
+    this.inventoryProductRepository = inventoryProductRepository;
   }
 
-  public createProductUser = async (data: ProductUserInterfaz | ProductUserInterfaz[]): Promise<ProductUser[]> => {
-    //  si llega un solo objeto lo convertimos a arreglo
+  public createProductUser = async (data: CreateProductUser | CreateProductUser[]): Promise<ProductUser[]> => {
+    // Si llega un solo objeto lo convertimos a arreglo
     const productsArray = Array.isArray(data) ? data : [data];
     if (productsArray.length === 0) throw new HttpError(400, "El arreglo de productos no puede estar vacío");
 
     // Validaciones de negocio por cada producto
     for (const item of productsArray) {
-      if (!item.userId || !item.inventoryProductId || !item.locationStorageId){
-         throw new HttpError(400, "Todos los productos deben incluir usuario, producto base y locación");
+      if (!item.userId || !item.inventoryProductId || !item.locationStorageId) {
+        throw new HttpError(400, "Todos los productos deben incluir usuario, producto base y locación");
       } 
-      if (item.quantity <= 0){
-         throw new HttpError(400, "La cantidad para el producto debe ser mayor a 0");
-      }   
-      if (!item.expirationDate){
-         throw new HttpError(400, "Es obligatorio definir una fecha de caducidad");
+      if (item.quantity <= 0) {
+        throw new HttpError(400, "La cantidad para el producto debe ser mayor a 0");
+      }
+      if (item.daysElapsed === undefined || item.daysElapsed < 0) {
+        throw new HttpError(400, "Los días transcurridos deben ser un número mayor o igual a 0");
       }
     }
 
-    return await this.productUserRepository.createProductUser(productsArray);
+    const userId = productsArray[0]?.userId;
+    if (!userId) throw new HttpError(400, "El id del usuario no fue encontrado");
+
+    // Extraemos IDs únicos sin duplicados
+    const locationIds = [...new Set(productsArray.map((item) => item.locationStorageId))];
+    const productIds = [...new Set(productsArray.map((item) => item.inventoryProductId))];
+
+    // Consultamos productos y locaciones en paralelo
+    const [locations, catalogProducts] = await Promise.all([
+      this.locationStorageRepository.getLocationsByIdsAndUser(userId, locationIds),
+      this.inventoryProductRepository.getProductsByIdsExpiration(productIds)
+    ]);
+
+    // Mapeamos para búsquedas O(1)
+    const locationsMaps = new Map(locations.map((loc) => [loc.id, loc]));
+    const inventoryMaps = new Map(catalogProducts.map((product) => [product.id, product]));
+
+    const createProductFormat: ProductUserInterfaz[] = productsArray.map((productItem) => {
+      const location = locationsMaps.get(productItem.locationStorageId);
+      const productInventory = inventoryMaps.get(productItem.inventoryProductId);
+
+      if (!location) throw new HttpError(404, `La ubicación (${productItem.locationStorageId}) no se encontró`);
+      if (!productInventory) throw new HttpError(404, `El producto (${productItem.inventoryProductId}) no se encontró en el catálogo`);
+
+      // Días base según el tipo de almacenamiento
+      const daysExpiration = (location.isRefrigerated && productInventory.refrigeratedExpirationDays !== null)
+        ? productInventory.refrigeratedExpirationDays
+        : productInventory.defaultExpirationDays;
+
+      const daysLeft = daysExpiration - productItem.daysElapsed;
+
+      // Calculamos la fecha de expiración normalizada en UTC
+      const expirationDate = calculateExpirationDate(daysLeft);
+
+      return {
+        userId: productItem.userId,
+        inventoryProductId: productItem.inventoryProductId,
+        locationStorageId: productItem.locationStorageId,
+        quantity: productItem.quantity,
+        expirationDate: expirationDate
+      };
+    });
+
+    // Guardamos en BD el arreglo con las fechas calculadas
+    return await this.productUserRepository.createProductUser(createProductFormat);
   };
 
-  // Obtener todo el inventario detallado del usuario
   public getInventoryAllUser = async (userId: string): Promise<ProductUserAllDetails[]> => {
     if (!userId) throw new HttpError(400, "El ID del usuario es requerido");
     return await this.productUserRepository.getInventoryAllUser(userId);
   };
 
-  // Obtener la lista limpia y ligera para la app móvil
   public getInventoryCleanUser = async (userId: string): Promise<ProductDetails[]> => {
     if (!userId) throw new HttpError(400, "El ID del usuario es requerido");
     return await this.productUserRepository.getInventoryCleanUser(userId);
   };
 
-  // Obtener el detalle de un solo producto asegurando pertenencia
   public getProductUserById = async (id: string, userId: string): Promise<ProductDetails> => {
     if (!id || !userId) throw new HttpError(400, "El ID del producto y del usuario son requeridos");
     
@@ -59,19 +112,16 @@ class ProductUserService {
     return product;
   };
 
-  // Filtrar inventario por categoría
   public getInventoryByCategory = async (userId: string, categoryId: string): Promise<ProductDetails[]> => {
     if (!userId || !categoryId) throw new HttpError(400, "El ID de usuario y de categoría son obligatorios");
     return await this.productUserRepository.getInventoryByCategoryUser(userId, categoryId);
   };
 
-  // Filtrar inventario por locación
   public getInventoryByLocation = async (userId: string, locationId: string): Promise<ProductDetails[]> => {
     if (!userId || !locationId) throw new HttpError(400, "El ID de usuario y de locación son obligatorios");
     return await this.productUserRepository.getInventoryByLocationUser(userId, locationId);
   };
 
-  // Actualizar un producto existente
   public updateProductUserData = async (id: string, userId: string, data: UpdateProductUserData): Promise<ProductUser> => {
     if (!id || !userId) throw new HttpError(400, "Identificadores inválidos para la actualización");
 
@@ -83,7 +133,6 @@ class ProductUserService {
     return await this.productUserRepository.updateProductUserData(id, data);
   };
 
-  // Borrar un producto de la despensa
   public deleteProductUser = async (id: string, userId: string): Promise<boolean> => {
     if (!id || !userId) throw new HttpError(400, "Identificadores requeridos para la eliminación");
     const isDeleted = await this.productUserRepository.deleteProductUser(id, userId);
@@ -92,4 +141,4 @@ class ProductUserService {
   };
 }
 
-export default ProductUserService
+export default ProductUserService;

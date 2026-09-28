@@ -58,7 +58,7 @@ class RedisWorker{
             }
     }
 
-    public stopWorkerInventary ():void{
+    public stopWorkerInventory ():void{
         this.isRunning = false;
         Logger.info("[Worker] Deteniendo el worker de inventario...");
     }

@@ -19,17 +19,17 @@ import LocationStorageService from "./services/locationStorage.services.js";
 import LocationStorageRepository from "./repository/locationStorage.repository.js";
 import { LocationStorageRouter } from "./routes/locationStorage.routes.js";
 
-// Importaciones de Productos
+// Importaciones de Productos del Catálogo Maestro
 import InventoryProductController from "./controllers/inventoryProduct.controllers.js";
 import InventoryProductRepository from "./repository/inventoryProduct.repository.js";
 import InventoryProductService from "./services/inventoryProduct.services.js";
 import { InventoryProductRouter } from "./routes/inventoryProduct.routes.js";
 
-// Importaciones de los productos de usuarios
+// Importaciones de los Productos del Usuario (Despensa)
 import ProductUserRepository from "./repository/productUser.repository.js";
 import ProductUserController from "./controllers/productUser.controllers.js";
 import ProductUserService from "./services/productUser.services.js";
-import { ProductInventaryRouter } from "./routes/productUser.routes.js";
+import { ProductuUserInventoryRoute } from "./routes/productUser.routes.js";
 
 // Importaciones de Redis
 import RedisClient from "../infrastructure/redis/redis.client.js";
@@ -44,7 +44,6 @@ class App {
   private redisHost: string;
   private redisPort: number;
 
-  // Solo pides variables de configuración; el resto se construye internamente
   constructor(port: number, redisHost: string, redisPort: number) {
     this.app = express();
     this.port = port;
@@ -79,17 +78,17 @@ class App {
     const locationCtrl = new LocationStorageController(locationService);
     const locationRouter = new LocationStorageRouter(locationCtrl);
 
-    // 3. Productos del Inventario
+    // 3. Productos del Catálogo (Inventario Maestro)
     const inventoryRepo = new InventoryProductRepository(prismaDB);
     const inventoryService = new InventoryProductService(inventoryRepo);
     const inventoryCtrl = new InventoryProductController(inventoryService);
     const inventoryRouter = new InventoryProductRouter(inventoryCtrl);
 
-    // 4. Productos de Usuario
+    // 4. Productos de Usuario (Inyección de los 3 repositorios requeridos)
     const productUserRepo = new ProductUserRepository(prismaDB);
-    const productUserService = new ProductUserService(productUserRepo);
+    const productUserService = new ProductUserService(productUserRepo, locationRepo, inventoryRepo);
     const productUserCtrl = new ProductUserController(productUserService);
-    const productUserRouter = new ProductInventaryRouter(productUserCtrl);
+    const productUserRouter = new ProductuUserInventoryRoute(productUserCtrl); 
 
     // 5. Configuración de Redis y Worker
     const redisClient = new RedisClient(this.redisPort, this.redisHost);
@@ -118,7 +117,7 @@ class App {
     // Cierre ordenado (Graceful Shutdown)
     const shutdown = () => {
       Logger.info("[App] Deteniendo servicio...");
-      this.inventoryWorker.stopWorkerInventary();
+      this.inventoryWorker.stopWorkerInventory(); 
       server.close(() => {
         Logger.info("[App] Conexiones HTTP cerradas.");
         process.exit(0);
