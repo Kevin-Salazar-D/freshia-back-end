@@ -1,6 +1,12 @@
 // LOGICA PARA EL MANEJO DE LAS CONSULTAS CON PRISMA 
 import { PrismaClient } from "@prisma/client";
-import type { ProductUserInterfaz, ProductUser,ProductUserAllDetails, ProductDetails, UpdateProductUserData } from "../interfaces/inventory.interfaces.js";
+import type { 
+  ProductUserInterfaz, 
+  ProductUser, 
+  ProductUserAllDetails, 
+  ProductDetails, 
+  UpdateProductUserData 
+} from "../interfaces/inventory.interfaces.js";
 
 class ProductUserRepository {
   private db: PrismaClient;
@@ -8,7 +14,6 @@ class ProductUserRepository {
   constructor(db: PrismaClient) {
     this.db = db;
   }
-
 
   // Almacenar uno o varios productos a la vez (escaneo masivo / cámara)
   public createProductUser = async (data: ProductUserInterfaz[]): Promise<ProductUser[]> => {
@@ -43,7 +48,6 @@ class ProductUserRepository {
     return result.count > 0;
   };
 
-
   // Obtener un solo producto por su ID y validar propietario
   public getProductUserById = async (
     id: string, 
@@ -64,6 +68,7 @@ class ProductUserRepository {
             id: true,
             name: true,
             unit: true,
+            imageUrl: true,
             category: {
               select: {
                 id: true,
@@ -124,6 +129,7 @@ class ProductUserRepository {
             id: true,
             name: true,
             unit: true,
+            imageUrl: true, // 👈 AQUÍ FALTABA
             category: {
               select: {
                 id: true,
@@ -167,6 +173,7 @@ class ProductUserRepository {
             id: true,
             name: true,
             unit: true,
+            imageUrl: true, // 👈 AQUÍ FALTABA
             category: {
               select: {
                 id: true,
@@ -208,6 +215,7 @@ class ProductUserRepository {
             id: true,
             name: true,
             unit: true,
+            imageUrl: true, // 👈 AQUÍ FALTABA
             category: {
               select: {
                 id: true,
