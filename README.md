@@ -21,6 +21,12 @@ Se ha completado la fase inicial de la infraestructura. Actualmente contamos con
 * **Gestor de Paquetes:** pnpm
 * **Herramientas:** Pino, Morgan, Swagger UI
 
+## Versión 1.1.2 (Estable) — 29/09/2026
+### Novedades Principales
+
+* **Respuesta de imagen URL en el inventatio de usuario:**
+  * Implementación de la propiedad (`ImageUrl`) mediante el endpoint `GET /freshia/inventory/product-user`.
+
 ## Versión 1.1.1 (Estable) — 28/09/2026
 ### Novedades Principales
 
