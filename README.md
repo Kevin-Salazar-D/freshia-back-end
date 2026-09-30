@@ -21,6 +21,12 @@ Se ha completado la fase inicial de la infraestructura. Actualmente contamos con
 * **Gestor de Paquetes:** pnpm
 * **Herramientas:** Pino, Morgan, Swagger UI
 
+## Versión 1.1.3 (Estable) — 30/09/2026
+### Novedades Principales
+
+* **Respuesta del endpoint location:**
+  * Implementación de la propiedad (`productsCount`) mediante el endpoint `GET /freshia/inventory/location-storage` ya se puede saber el numero de productos que tiene cada locacion.
+
 ## Versión 1.1.2 (Estable) — 29/09/2026
 ### Novedades Principales
 

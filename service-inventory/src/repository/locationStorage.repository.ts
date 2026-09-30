@@ -1,7 +1,8 @@
 import { PrismaClient } from "@prisma/client";
 import type { 
   LocationStorageInterfaz, 
-  LocationStorageGet 
+  LocationStorageGet,
+  CreateLocationInterfaz
 } from "../interfaces/inventory.interfaces.js";
 
 class LocationStorageRepository {
@@ -13,7 +14,7 @@ class LocationStorageRepository {
 
   public createLocationStorage = async (
     data: LocationStorageInterfaz
-  ): Promise<LocationStorageGet> => {
+  ): Promise<CreateLocationInterfaz> => {
     return await this.dataBasePrisma.locationStorage.create({
       data,
       select: {
@@ -55,17 +56,33 @@ class LocationStorageRepository {
   };
 
   public getLocationStorage = async (
-    userID: string
-  ): Promise<LocationStorageGet[]> => {
-    return await this.dataBasePrisma.locationStorage.findMany({
-      where: { userID },
-      select: {
-        id: true,
-        name: true,
-        isRefrigerated: true,
+  userID: string
+): Promise<LocationStorageGet[]> => {
+  const locations = await this.dataBasePrisma.locationStorage.findMany({
+    where: { userID },
+    select: {
+      id: true,
+      name: true,
+      isRefrigerated: true,
+      _count: {
+        select: {
+          productUsers: true,
+        },
       },
-    });
-  };
+    },
+    orderBy: {
+      name: 'asc',
+    },
+  });
+
+  return locations.map((loc) => ({
+    id: loc.id,
+    name: loc.name,
+    isRefrigerated: loc.isRefrigerated,
+    productsCount: loc._count.productUsers,
+  }));
+  
+};
 
   public findByTypeRefrigeration = async (
     userID: string, 

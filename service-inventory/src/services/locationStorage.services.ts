@@ -1,4 +1,4 @@
-import type { LocationStorageInterfaz, LocationStorageGet } from "../interfaces/inventory.interfaces.js";
+import type { LocationStorageInterfaz, LocationStorageGet, CreateLocationInterfaz } from "../interfaces/inventory.interfaces.js";
 import type LocationStorageRepository from "../repository/locationStorage.repository.js";
 import { HttpError } from "../utils/http.error.js";
 
@@ -9,7 +9,7 @@ class LocationStorageService {
         this.locationRepository = locationRepository;
     }
 
-    public async createLocationStorage(data: LocationStorageInterfaz): Promise<LocationStorageGet> {
+    public async createLocationStorage(data: LocationStorageInterfaz): Promise<CreateLocationInterfaz> {
         if (!data.name || !data.userID) {
             throw new HttpError(400, "Error: no se proporcionó un nombre o usuario para la nueva locación.");
         }

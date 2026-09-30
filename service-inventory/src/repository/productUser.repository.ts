@@ -215,7 +215,7 @@ class ProductUserRepository {
             id: true,
             name: true,
             unit: true,
-            imageUrl: true, // 👈 AQUÍ FALTABA
+            imageUrl: true, 
             category: {
               select: {
                 id: true,
