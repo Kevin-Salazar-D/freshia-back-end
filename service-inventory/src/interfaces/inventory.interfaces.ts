@@ -10,7 +10,11 @@ type CategoryInterfaz = Omit<Category, "id">;
 
 //-----interfaces de locationStorage
 type LocationStorageInterfaz = Omit<LocationStorage, "id">;
-type LocationStorageGet = Omit<LocationStorage, "userID">;
+type CreateLocationInterfaz = Omit<LocationStorage, "userID">
+type LocationStorageGet = Omit<LocationStorage, "userID">& {
+  productsCount: number;
+};
+
 type LocationStatusRefrigeration = Pick<LocationStorage, "isRefrigerated">
 
 //-----interfaces de InventoryProduct
@@ -97,6 +101,7 @@ interface AuthRequest< P = {}, ResBody = any, ReqBody = any, ReqQuery = {} > ext
 export type{
     Category,
     CategoryInterfaz,
+    CreateLocationInterfaz,
     LocationStorageInterfaz,
     LocationStorage,
     LocationStorageGet,
