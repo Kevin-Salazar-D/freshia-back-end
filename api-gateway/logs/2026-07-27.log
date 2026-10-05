@@ -1,7 +1,0 @@
-{"level":30,"time":1785168458800,"pid":12868,"hostname":"Kevin","msg":"Documentación disponible en http://localhost:4000/api-docs"}
-{"level":30,"time":1785168458805,"pid":12868,"hostname":"Kevin","msg":" API Gateway de Freshia arrancando en http://localhost:4000"}
-{"level":30,"time":1785168722378,"pid":14524,"hostname":"Kevin","msg":"Documentación disponible en http://localhost:4000/api-docs"}
-{"level":30,"time":1785168722382,"pid":14524,"hostname":"Kevin","msg":" API Gateway de Freshia arrancando en http://localhost:4000"}
-{"level":50,"time":1785169627860,"pid":14524,"hostname":"Kevin","msg":"[Proxy Error] "}
-{"level":30,"time":1785169842516,"pid":14524,"hostname":"Kevin","msg":"[Gateway] Usuario creado con ID: 20e41d30-b190-432d-8306-364d0ec87f23"}
-{"level":30,"time":1785171609997,"pid":14524,"hostname":"Kevin","msg":"[Gateway] Usuario creado con ID: d22853d0-ce48-4e8c-8672-eef59687934a"}

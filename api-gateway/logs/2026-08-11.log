@@ -1,6 +1,0 @@
-{"level":30,"time":1786429577516,"pid":8620,"hostname":"Kevin","msg":"Documentación disponible en http://localhost:4000/api-docs"}
-{"level":30,"time":1786429577520,"pid":8620,"hostname":"Kevin","msg":" API Gateway de Freshia arrancando en http://localhost:4000"}
-{"level":30,"time":1786429843412,"pid":8620,"hostname":"Kevin","msg":"[Gateway] Usuario creado con ID: b58aa1d4-56c3-436e-a6a1-047d2c33de25"}
-{"level":30,"time":1786430085857,"pid":1964,"hostname":"Kevin","msg":"Documentación disponible en http://localhost:4000/api-docs"}
-{"level":30,"time":1786430085864,"pid":1964,"hostname":"Kevin","msg":" API Gateway de Freshia arrancando en http://localhost:4000"}
-{"level":30,"time":1786430183242,"pid":1964,"hostname":"Kevin","msg":"[Gateway] Usuario ha ingresado con ID: b58aa1d4-56c3-436e-a6a1-047d2c33de25"}
