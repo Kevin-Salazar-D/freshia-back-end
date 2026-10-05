@@ -1,0 +1,129 @@
+paths:
+  /freshia/bff/scanProduct:
+    post:
+      summary: "Escanear alimentos mediante IA y cruzarlos con el catálogo maestro"
+      description: "Recibe una imagen multipart/form-data, la procesa mediante el servicio de visión por computadora (YOLO) y busca las coincidencias en el catálogo de inventario retornando los productos con la cantidad detectada."
+      tags:
+        - "BFF - Escaneo y Visión"
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: "Fotografía que contiene los alimentos a identificar (JPG, PNG, WebP)."
+      responses:
+        "200":
+          description: "Escaneo completado exitosamente y productos resueltos."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Escaneo completado exitosamente."
+                  total:
+                    type: integer
+                    example: 2
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ScannedInventoryProduct"
+        "400":
+          description: "No se proporcionó ningún archivo de imagen o está dañado."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "401":
+          description: "Token no proporcionado o inválido."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: "No se detectó ningún alimento en la imagen enviada."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "422":
+          description: "Se detectaron alimentos pero ninguno coincide con los registrados en catálogo."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "502":
+          description: "Error de comunicación con el servicio de visión o inventario."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+
+components:
+  schemas:
+    ScannedInventoryProduct:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "a3b8c9d0-1234-4567-89ab-cdef01234567"
+        name:
+          type: string
+          example: "Manzana Roja"
+        description:
+          type: string
+          example: "Manzana fresca por pieza"
+        unit:
+          type: string
+          example: "pieza"
+        defaultExpirationDays:
+          type: integer
+          example: 7
+        refrigeratedExpirationDays:
+          type: integer
+          example: 14
+        status:
+          type: boolean
+          example: true
+        imageUrl:
+          type: string
+          nullable: true
+          example: "https://freshia-bucket.s3.amazonaws.com/products/manzana.png"
+        categoryId:
+          type: string
+          format: uuid
+          example: "b1c2d3e4-5678-90ab-cdef-1234567890ab"
+        category:
+          type: object
+          properties:
+            name:
+              type: string
+              example: "Frutas"
+        detectedQuantity:
+          type: integer
+          example: 3
+          description: "Cantidad de unidades detectadas por el modelo de visión"
+
+    HttpErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: "Descripción del error ocurrido"

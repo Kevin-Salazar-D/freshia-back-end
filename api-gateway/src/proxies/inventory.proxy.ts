@@ -1,10 +1,11 @@
 //PROXY PARA LA CONFIGURACION Y DIRRECIONAMIENTO DEL MICROSERVICIO INVENTARY
-import { createProxyMiddleware } from 'http-proxy-middleware';
+import { createProxyMiddleware, fixRequestBody,} from 'http-proxy-middleware';
 import Logger from '../../config/logs';
 
 const inventoryProxy = createProxyMiddleware({
   target: process.env.INVENTORY_SERVICE_URL || 'http://localhost:4002',
   changeOrigin: true,
+  onProxyReq: fixRequestBody,
   onProxyRes: (proxyRes, req, res) => {
     
     // --- CATEGORÍAS ---

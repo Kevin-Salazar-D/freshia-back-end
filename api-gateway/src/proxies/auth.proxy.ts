@@ -1,10 +1,11 @@
 //Es el proxy del microservicio de Auth
-import { createProxyMiddleware } from 'http-proxy-middleware';
+import { createProxyMiddleware, fixRequestBody, } from 'http-proxy-middleware';
 import Logger from '../../config/logs';
 
 const authProxy = createProxyMiddleware({
   target: process.env.AUTH_SERVICE_URL || 'http://localhost:4001',
   changeOrigin: true,
+  onProxyReq: fixRequestBody,
   onProxyRes: (proxyRes, req, res) => {
     const userId = proxyRes.headers['x-freshia-user-id'];
 

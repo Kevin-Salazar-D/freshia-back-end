@@ -1,0 +1,54 @@
+paths:
+  /freshia/ia/vision/detect:
+    post:
+      summary: Detecta alimentos en una imagen mediante IA (YOLO)
+      description: Reenvía la imagen al microservicio de visión para detectar y cuantificar productos alimenticios.
+      tags: [Visión Artificial]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Imagen con los alimentos a procesar (JPG, PNG, WebP)
+      responses:
+        '200':
+          description: Detección procesada con éxito
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "success"
+                  total_items:
+                    type: integer
+                    example: 2
+                  inventory:
+                    type: object
+                    example:
+                      apple: 2
+                  details_items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                          example: "apple"
+                        confidence:
+                          type: number
+                          example: 92.45
+        '400':
+          description: Archivo inválido o no proporcionado
+        '422':
+          description: Formato de imagen no procesable
+        '502':
+          description: Microservicio de IA no disponible

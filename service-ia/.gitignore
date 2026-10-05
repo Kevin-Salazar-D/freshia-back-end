@@ -1,0 +1,17 @@
+# Entornos virtuales
+venv/
+.venv/
+env/
+service-ia/venv/
+
+# Caché y archivos compilados de Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.cpython-*.pyc
+
+# Archivos de entorno y logs
+.env
+*.log
+*.log.*
+logs/
