@@ -21,6 +21,25 @@ Se ha completado la fase inicial de la infraestructura. Actualmente contamos con
 * **Gestor de Paquetes:** pnpm
 * **Herramientas:** Pino, Morgan, Swagger UI
 
+## Versión 2.0.0 (Estable) — 5/10/2026
+### Novedades Principales
+
+* **1. Módulo BFF: Escaneo de Imágenes y Resolución de Catálogo**
+  * Nuevo Endpoint Orquestado: POST `/freshia/bff/scanProduct`
+  * Recibe imágenes en formato binario (multipart/form-data) mediante multer (procesamiento en memoria).
+  * Se comunica de forma síncrona con el Microservicio de IA (Visión) enviando la imagen para inferencia y detección de objetos.
+  * Implementa lógica de agregación mediante Map<string, number> para consolidar y totalizar las cantidades detectadas por cada tipo de alimento identificado.
+  * Cruza las detecciones contra el Microservicio de Inventario (Catálogo Maestro), recuperando metadatos como ID, días de caducidad y categoría, vinculándolos a la cantidad detectada (detectedQuantity).
+
+* **2 Reestructuración y Estabilidad de Proxies Inversos (http-proxy-middleware)**
+   * Solución a Bloqueos HTTP (ECONNRESET):
+   * Corrección en el flujo de streams en peticiones con cuerpo (POST/PUT/PATCH). Se implementó fixRequestBody para reinyectar el payload consumido previamente por express.json().
+   * Aislamiento de Cargas Binarias:
+   * Se removió multer del ciclo de middlewares globales para evitar corrupción en el envío de archivos hacia el proxy del servicio de visión.
+   * Separación de Prefijos de Ruta:
+   * Rutas proxies independientes para /freshia/auth, /freshia/users, /freshia/inventory y /freshia/ia.
+   * *Prefijo reservado /freshia/bff/* para endpoints de composición y lógica agregada.
+
 ## Versión 1.1.3 (Estable) — 30/09/2026
 ### Novedades Principales
 
