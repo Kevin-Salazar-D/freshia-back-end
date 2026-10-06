@@ -1,5 +1,6 @@
 # app/app.py
 import os
+from pathlib import Path
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,11 +17,13 @@ load_dotenv()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
-    model_path = os.getenv("MODEL_PATH", "models/best.pt")
+    BASE_DIR = Path(__file__).resolve().parent.parent
+
+    default_model = str(BASE_DIR / "models" / "v3.10.1" / "best.pt")
+    model_path = os.getenv("MODEL_PATH", default_model)
     app.state.yolo_model = YOLO(model_path)
 
     yield 
-
 
 
 # Instancia principal de FastAPI
@@ -42,4 +45,3 @@ app.add_middleware(
 
 # Registro de las rutas de visión
 app.include_router(vision_router)
-

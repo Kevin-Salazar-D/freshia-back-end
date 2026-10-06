@@ -26,7 +26,8 @@ class VisionIAService:
         # YOLO redimensiona internamente respetando aspecto con imgsz=640
         result_IA = self.model.predict(
             source=image,
-            conf=0.50,
+            conf=0.58,        # Filtra esas dudas que rondan el 50%
+            iou=0.45,
             imgsz=640,
             verbose=False
         )
