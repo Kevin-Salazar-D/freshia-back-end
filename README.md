@@ -21,6 +21,17 @@ Se ha completado la fase inicial de la infraestructura. Actualmente contamos con
 * **Gestor de Paquetes:** pnpm
 * **Herramientas:** Pino, Morgan, Swagger UI
 
+# Versión 3.2.0 (Estable) — 11/10/2026
+# 🍳 Módulo de Generación de Recetas Inteligentes (`service-ia`)
+## Características Principales
+
+* **Generación Heurística Basada en Inventario:** Consume el listado de alimentos disponibles junto con sus fechas de vencimiento.
+* **Algoritmo Anti-Desperdicio (Zero-Waste Priority):** Clasifica automáticamente los alimentos con caducidad crítica ($\le 2$ días) y obliga al modelo a construir las recetas en torno a ellos.
+* **Inferencia Estructurada con Google Gemini:** Integración con el SDK oficial `google-genai` utilizando validación estricta de esquemas JSON con Pydantic.
+* **Enriquecimiento Multimedia (YouTube Data API v3):** Búsqueda asíncrona automatizada que enlaza cada receta con el identificador oficial de un tutorial en video (`youtubeVideoId`) para su reproducción directa en la aplicación móvil.
+* **Tolerancia a Fallos y Degradación Elegante:** Si la cuota de YouTube se agota o la red falla, la receta se entrega íntegra con `youtubeVideoId: null`, evitando interrupciones en la experiencia de usuario.
+* **Arquitectura Limpia con Inyección de Dependencias:** Servicios desacoplados (`RecipeService`, `YouTubeService`, `genai.Client`) gestionados de forma centralizada para facilitar pruebas unitarias y mocks.
+
 # Versión 3.0.0 (Estable) — 10/10/2026
 ### Novedades Principales
 
