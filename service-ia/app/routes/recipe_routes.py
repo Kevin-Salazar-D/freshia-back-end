@@ -2,8 +2,8 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from google.genai.errors import APIError
 from app.schemas.recipes_schemas import GenerateRecipesRequest, RecipeResponse
-from app.services.recipe_service import RecipeService
-from app.dependencies import get_recipe_service
+from app.services.recipes_ia_service import RecipeService
+from app.dependecies import get_recipe_service
 
 router = APIRouter(prefix="/freshia/ia/recipes", tags=["Recetas IA"])
 
