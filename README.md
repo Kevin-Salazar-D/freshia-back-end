@@ -21,6 +21,27 @@ Se ha completado la fase inicial de la infraestructura. Actualmente contamos con
 * **Gestor de Paquetes:** pnpm
 * **Herramientas:** Pino, Morgan, Swagger UI
 
+# Versión 3.0.0 (Estable) — 10/10/2026
+### Novedades Principales
+
+- **1. Creación del Microservicio de Notificaciones (`service-notifications`)**
+  * Inicialización de la arquitectura base del nuevo microservicio: configuración de entorno, servidor Express, logging estructurado (`pino`), endpoint de monitoreo (`GET /freshia/notifications/health`) y ciclo de vida de aplicación con *Graceful Shutdown*.
+  * Integración con el motor de notificaciones push móviles mediante `expo-server-sdk` (`NotificationService`), habilitando el empaquetado y despacho por lotes con `chunkPushNotifications`.
+  * Implementación de almacenamiento y resolución de tokens push y preferencias de usuario mediante Hashes de Redis (`notifications:user:{userId}`).
+  * Desacoplamiento de clientes de Redis en `App.ts`: instancia dedicada a la lectura bloqueante de streams y cliente secundario para operaciones transaccionales y pipelines.
+
+- **2. Consumidor de Redis Streams y Despacho Contextual**
+  * Creación del worker reactivo `RedisNotificationWorker` conectado al stream `freshia.events` mediante Consumer Groups (`XREADGROUP` con bloqueos temporizados y confirmación transaccional `XACK`).
+  * Optimización de rendimiento mediante `Redis Pipeline` en `RedisNotificationHandler`: consulta masiva de Hashes de 100 usuarios en un único viaje de red (`pipeline.hgetall`) para verificar tokens válidos y usuarios activos (`enabled === "true"`).
+  * Lógica de redacción contextual según horario (`timeOfDay`): mensajes matutinos enfocados en planeación de comidas del día y mensajes vespertinos orientados al aprovechamiento de ingredientes para la cena.
+
+- **3. Módulo de Inventario: Tarea Programada de Caducidades (`InventoryExpiryJob`)**
+  * Implementación de cron jobs automatizados con `node-cron` con doble frecuencia diaria: 08:00 AM (preventivo a 3 días) y 04:00 PM (urgente a 1 día).
+  * Optimización de consultas en Prisma (`productUserRepository`) con filtrado por rangos normalizados (`gte` y `lte`) y agregación en memoria (`Map<string, ExpirationProduct[]>`) para agrupar alimentos por usuario.
+  * Cálculo estandarizado de `daysLeft` normalizado a días enteros para desacoplar zonas horarias del consumidor.
+  * Particionamiento de usuarios en lotes de 100 elementos mediante `chunkArray` y publicación asíncrona hacia Redis Streams bajo el evento `INVENTORY_PRODUCTS_EXPIRING_BATCH`.
+  * Integración con el ciclo de vida de `service-inventory` (`App.ts`), permitiendo arranque sincronizado y detención controlada (`stopInventoryExpiryCron`).
+
 ## Versión 2.0.0 (Estable) — 5/10/2026
 ### Novedades Principales
 

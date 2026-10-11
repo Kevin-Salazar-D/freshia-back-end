@@ -48,6 +48,9 @@ type CheckSesion = Omit<User,  'password' | 'expoPushToken' | 'isActive'| 'creat
 //interfa para validar los 3 campos unicos, telefono, email y username
 type DataUnique = Partial<Pick<User, "username" | "email" | "phoneNumber">>;
 
+//interfaz para agregar el tokem de expo al usuario
+type UserExpoToken = Pick<User, "id" | "expoPushToken" | "firstName">;
+
 interface TokenPayload {
     id_user: string;
     username_user: string;
@@ -70,6 +73,7 @@ export type {
     DeleteUser, 
     SesionUser,
     CheckSesion,
+    UserExpoToken,
     AuthRequest,
     TokenPayload,
     DataUnique

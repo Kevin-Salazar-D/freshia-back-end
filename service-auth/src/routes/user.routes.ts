@@ -26,7 +26,14 @@ class UserRouter {
       "/delete", 
       verifyTokenAuthorization,
       this.userController.deleteUser);
+
+     this.router.patch(
+      "/expo-token", 
+      verifyTokenAuthorization,
+      this.userController.addExpoToken);
   }
+  
+  
 
   public getRouter(): Router {
     return this.router;

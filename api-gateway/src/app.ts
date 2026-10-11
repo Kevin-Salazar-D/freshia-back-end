@@ -24,15 +24,30 @@ class App {
     this.portAuth = portAuth;
 
     this.initializeMiddlewares();
+    this.initializeProxies(); // Proxies ANTES de parsear JSON
     this.initializeBFF();
-    this.initializeProxies();
     this.initializeSwagger();
   }
 
   private initializeMiddlewares(): void {
     this.app.use(morgan("dev"));
-    this.app.use(cors());
-    this.app.use(express.json());
+
+    // CORS configurado para admitir llamadas desde dispositivos móviles
+    this.app.use(
+      cors({
+        origin: true,
+        credentials: true,
+        methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
+      })
+    );
+  }
+
+  private initializeProxies(): void {
+    // Los proxies reciben el stream sin alterar
+    this.app.use(["/freshia/auth", "/freshia/users"], authProxy);
+    this.app.use(["/freshia/inventory"], inventoryProxy);
+    this.app.use(["/freshia/ia"], IAProxy);
   }
 
   private initializeBFF(): void {
@@ -43,14 +58,8 @@ class App {
     const scanController = new ScanImageController(scanService);
     const scanRouter = new ScanImageRouter(scanController);
 
-    // Montaje del BFF en su prefijo dedicado
-    this.app.use("/freshia/bff", scanRouter.getRouter());
-  }
-
-  private initializeProxies(): void {
-    this.app.use(["/freshia/auth", "/freshia/users"], authProxy);
-    this.app.use(["/freshia/inventory"], inventoryProxy);
-    this.app.use(["/freshia/ia"], IAProxy);
+    // express.json() se aplica localmente sólo a las rutas del BFF
+    this.app.use("/freshia/bff", express.json(), scanRouter.getRouter());
   }
 
   private initializeSwagger(): void {
@@ -58,9 +67,9 @@ class App {
   }
 
   public async start(): Promise<void> {
-    const server = this.app.listen(this.portAuth, () => {
+    const server = this.app.listen(this.portAuth, "0.0.0.0", () => {
       Logger.info(
-        `[HTTP] API Gateway corriendo en http://localhost:${this.portAuth}`
+        `[HTTP] API Gateway corriendo en http://0.0.0.0:${this.portAuth}`
       );
     });
 

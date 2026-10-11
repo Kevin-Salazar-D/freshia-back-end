@@ -178,3 +178,47 @@ paths:
           description: La cuenta ya se encuentra desactivada
         '500':
           description: Error interno del servidor
+
+  /freshia/users/expo-token:
+    patch:
+      summary: Registra, actualiza o elimina el token de notificaciones push de Expo
+      tags: [Usuarios]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - expoToken
+              properties:
+                expoToken:
+                  type: string
+                  nullable: true
+                  example: "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]"
+                  description: "Token push devuelto por Expo. Enviar null para desactivar las notificaciones."
+      responses:
+        '200':
+          description: Token de Expo actualizado o eliminado correctamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  tokenUpdated:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Se agregó el token correctamente"
+        '400':
+          description: Error en los datos enviados o campo expoToken ausente
+        '401':
+          description: Acceso denegado. Token JWT no proporcionado o inválido
+        '500':
+          description: Error interno del servidor

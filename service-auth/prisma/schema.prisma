@@ -4,7 +4,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  schemas  = ["auth", "inventory", "ai_logic", "notifications"]
+  schemas  = ["auth"]
 }
 //modelos (tablas)  
 
@@ -21,6 +21,8 @@ model User {
   isActive Boolean @default(true) @map("is_active")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([expoPushToken])
 
   @@map("users") //le decimos a prisma que ponga el nombre en minusculas de la tabla users
   @@schema("auth")  //le decimos a prisma que agregue la tabla users en el schema auth

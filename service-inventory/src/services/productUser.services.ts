@@ -3,13 +3,15 @@ import type ProductUserRepository from "../repository/productUser.repository.js"
 import type LocationStorageRepository from "../repository/locationStorage.repository.js";
 import type InventoryProductRepository from "../repository/inventoryProduct.repository.js";
 import calculateExpirationDate from "../utils/calculateExpirationDate.utils.js";
+import { getTodayUtcMs, DAY_MS } from "../utils/inventory.date.js";
 import type { 
   CreateProductUser, 
-  ProductUserInterfaz,
+  ProductUserInterfaz, 
   ProductUser, 
   UpdateProductUserData, 
   ProductUserAllDetails, 
-  ProductDetails 
+  ProductDetails,
+  ExpirationProductsUser
 } from "../interfaces/inventory.interfaces.js";
 import { HttpError } from "../utils/http.error.js";
 
@@ -20,7 +22,7 @@ class ProductUserService {
 
   constructor(
     productUserRepository: ProductUserRepository, 
-    locationStorageRepository: LocationStorageRepository,
+    locationStorageRepository: LocationStorageRepository, 
     inventoryProductRepository: InventoryProductRepository
   ) {
     this.productUserRepository = productUserRepository;
@@ -139,6 +141,17 @@ class ProductUserService {
     if (!isDeleted) throw new HttpError(404, "El producto no existe o no tienes autorización para eliminarlo");
     return true;
   };
+
+  public getExpirationProducts = async (daysAhead: number = 3): Promise<ExpirationProductsUser[]> => {
+  if (daysAhead < 0) throw new HttpError(400, "Los días a evaluar deben ser mayores o iguales a 0");
+
+  // Desde hoy a las 00:00 UTC hasta el final del día objetivo
+  const startMs = getTodayUtcMs();
+  const startDay = new Date(startMs);
+  const finishDay = new Date(startMs + (daysAhead + 1) * DAY_MS - 1);
+
+  return await this.productUserRepository.getExpirationProductos(startDay, finishDay);
+};
 }
 
 export default ProductUserService;

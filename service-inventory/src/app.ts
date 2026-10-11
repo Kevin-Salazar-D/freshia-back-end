@@ -34,13 +34,18 @@ import { ProductuUserInventoryRoute } from "./routes/productUser.routes.js";
 // Importaciones de Redis
 import RedisClient from "../infrastructure/redis/redis.client.js";
 import RedisConsumer from "../infrastructure/redis/redis.consumer.js";
+import RedisPublisher from "../infrastructure/redis/redis.publisher.js";
 import RedisHandler from "../events/redis.event.handler.js";
 import RedisWorker from "../events/redis.worker.js";
+
+// EL JOB
+import InventoryExpiryJob from "./job/inventory.notification.job.js";
 
 class App {
   private app: Express;
   private port: number;
   private inventoryWorker!: RedisWorker;
+  private inventoryJob!: InventoryExpiryJob;
   private redisHost: string;
   private redisPort: number;
 
@@ -90,11 +95,13 @@ class App {
     const productUserCtrl = new ProductUserController(productUserService);
     const productUserRouter = new ProductuUserInventoryRoute(productUserCtrl); 
 
-    // 5. Configuración de Redis y Worker
+    // 5. Configuración de Redis, Worker y Job
     const redisClient = new RedisClient(this.redisPort, this.redisHost);
+    const redisPublisher = new RedisPublisher(redisClient);
     const redisConsumer = new RedisConsumer(redisClient);
     const redisHandler = new RedisHandler(locationService);
 
+    this.inventoryJob = new InventoryExpiryJob(redisPublisher, productUserService);
     this.inventoryWorker = new RedisWorker(redisConsumer, redisHandler);
 
     // 6. Montaje de Rutas HTTP
@@ -114,10 +121,14 @@ class App {
       Logger.fatal({ err }, "[Worker] Error irrecuperable en RedisWorker");
     });
 
+    // Iniciar el Cron Job de alertas de caducidad
+    this.inventoryJob.startInventoryExpiryCron();
+
     // Cierre ordenado (Graceful Shutdown)
     const shutdown = () => {
       Logger.info("[App] Deteniendo servicio...");
-      this.inventoryWorker.stopWorkerInventory(); 
+      this.inventoryWorker.stopWorkerInventory();
+      this.inventoryJob.stopInventoryExpiryCron(); 
       server.close(() => {
         Logger.info("[App] Conexiones HTTP cerradas.");
         process.exit(0);

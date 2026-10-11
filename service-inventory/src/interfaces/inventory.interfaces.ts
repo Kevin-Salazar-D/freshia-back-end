@@ -28,6 +28,29 @@ type CreateProductUser = Omit<ProductUser, "id" | "expirationDate"> & {
 };
 type ProductUserInterfaz = Omit<ProductUser, "id">;
 // asi para hacer un join entre inventario y categoria
+
+interface ExpirationProduct {
+  name: string;
+  quantity: number;
+  expirationDate: Date;
+}
+
+type TimeOfDay = "morning" | "afternoon";
+
+interface UserExpiringBatchItem {
+  userId: string;
+  products: Array<{
+    name: string;
+    quantity: number;
+    daysLeft: number;
+  }>;
+}
+// Agrupación por usuario
+interface ExpirationProductsUser {
+  userId: string;
+  data: ExpirationProduct[];
+}
+
 type InventoryProductWithCategory = Prisma.InventoryProductGetPayload<{
     include: {
         category: {
@@ -116,7 +139,11 @@ export type{
     UpdateProductUserData,
     ProductUserAllDetails,
     ProductUserInterfaz,
+    ExpirationProductsUser,
+    ExpirationProduct,
     ProductDetails,
+    TimeOfDay,
+    UserExpiringBatchItem,
     TokenPayload,
     AuthRequest
 }

@@ -22,12 +22,14 @@ import { UserController } from "./controllers/user.controllers.js";
 import { UserService } from "./services/user.services.js";
 import { UserRouter } from "./routes/user.routes.js";
 
+
+
 class App {
   private app: Express;
   private portAuth: number;
   private redisHost: string;
   private redisPort: number;
-  private redisClient!: RedisClient; // Accesible para el shutdown
+  private redisClient!: RedisClient;
 
   constructor(portAuth: number, redisHost: string, redisPort: number) {
     this.app = express();
@@ -59,7 +61,7 @@ class App {
 
     // 3. Módulo de Usuarios
     const userRepository = new UserRepository(prismaDB);
-    const userService = new UserService(userRepository);
+    const userService = new UserService(userRepository, redisPublish);
     const userController = new UserController(userService);
     const userRoute = new UserRouter(userController);
 
