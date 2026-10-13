@@ -76,6 +76,72 @@ paths:
         '500':
           description: Error interno del servidor
 
+  /freshia/auth/google:
+    post:
+      summary: Inicia sesión o registra automáticamente a un usuario mediante Google OAuth
+      tags: [Autenticación]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - idToken
+              properties:
+                idToken:
+                  type: string
+                  description: "Token de identidad emitido por Google Sign-In desde la app móvil"
+                  example: "eyJhbGciOiJSUzI1NiIsImtpZCI6IjEyMzQ1NiIsInR5cCI6IkpXVCJ9..."
+      responses:
+        '200':
+          description: Autenticación exitosa. Devuelve los datos del usuario y el token JWT firmado por Freshia
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Has entrado correctamente con Google"
+                  user:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+                      username:
+                        type: string
+                        example: "kevin_4821"
+                      firstName:
+                        type: string
+                        example: "Kevin"
+                      lastName:
+                        type: string
+                        example: "Duarte"
+                      email:
+                        type: string
+                        example: "kevin@example.com"
+                      phoneNumber:
+                        type: string
+                        nullable: true
+                        example: null
+                      suscriptionType:
+                        type: string
+                        example: "free"
+                  token:
+                    type: string
+                    example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        '400':
+          description: Token de Google no proporcionado o correo no encontrado
+        '401':
+          description: Token de autenticación de Google inválido o expirado
+        '500':
+          description: Error interno del servidor
+
   /freshia/auth/check-availability:
     post:
       summary: Verifica si un email, username o teléfono ya está en uso
@@ -89,136 +155,3 @@ paths:
               properties:
                 email:
                   type: string
-                  example: "kevin@example.com"
-                username:
-                  type: string
-                  example: "kevin_duarte"
-                phoneNumber:
-                  type: string
-                  example: "3312345678"
-              description: "Envía al menos uno de los campos para verificar su disponibilidad en la base de datos."
-      responses:
-        '200':
-          description: Validación completada. El status indicará 'true' si ya está en uso, o 'false' si está disponible.
-        '400':
-          description: Error, datos vacíos. Se debe enviar al menos un campo.
-        '500':
-          description: Error interno del servidor
-
-  /freshia/auth/me:
-    get:
-      summary: Obtiene los datos del perfil del usuario actualmente logueado
-      tags: [Autenticación]
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Datos del usuario obtenidos correctamente
-        '400':
-          description: Se requiere un ID de usuario válido
-        '401':
-          description: Acceso denegado. Token inválido o no proporcionado en la petición.
-        '404':
-          description: Usuario no encontrado en el sistema
-        '500':
-          description: Error interno del servidor
-
-  /freshia/users/update:
-    patch:
-      summary: Actualiza los datos del perfil de un usuario
-      tags: [Usuarios]
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                username:
-                  type: string
-                  example: "kevin_duarte_nuevo"
-                firstName:
-                  type: string
-                  example: "Kevin Yahir"
-                lastName:
-                  type: string
-                  example: "Duarte Salazar"
-                email:
-                  type: string
-                  example: "kevin.nuevo@example.com"
-                phoneNumber:
-                  type: string
-                  example: "3312345678"
-      responses:
-        '200':
-          description: Datos del usuario han sido actualizados exitosamente
-        '401':
-          description: Acceso denegado. Token inválido o no proporcionado.
-        '409':
-          description: Email y username ya están registrados. Ingrese otro.
-        '500':
-          description: Error interno del servidor
-
-  /freshia/users/delete:
-    patch:
-      summary: Desactiva la cuenta de un usuario (Borrado lógico)
-      tags: [Usuarios]
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: La cuenta ha sido desactivada correctamente
-        '401':
-          description: Acceso denegado. Token inválido o no proporcionado.
-        '404':
-          description: Error, cuenta no encontrada
-        '409':
-          description: La cuenta ya se encuentra desactivada
-        '500':
-          description: Error interno del servidor
-
-  /freshia/users/expo-token:
-    patch:
-      summary: Registra, actualiza o elimina el token de notificaciones push de Expo
-      tags: [Usuarios]
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - expoToken
-              properties:
-                expoToken:
-                  type: string
-                  nullable: true
-                  example: "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]"
-                  description: "Token push devuelto por Expo. Enviar null para desactivar las notificaciones."
-      responses:
-        '200':
-          description: Token de Expo actualizado o eliminado correctamente
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                    example: true
-                  tokenUpdated:
-                    type: boolean
-                    example: true
-                  message:
-                    type: string
-                    example: "Se agregó el token correctamente"
-        '400':
-          description: Error en los datos enviados o campo expoToken ausente
-        '401':
-          description: Acceso denegado. Token JWT no proporcionado o inválido
-        '500':
-          description: Error interno del servidor

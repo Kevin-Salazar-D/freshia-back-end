@@ -27,7 +27,9 @@ import type { Request } from "express";
 
 
 // Se usa un Omit  para reutilizar la estructura
-type CreateAccount = Omit<User, 'id' | 'suscriptionType' | 'expoPushToken' | 'isActive' | 'createdAt' | 'updatedAt'>;
+type CreateAccount = Omit<User, 'id' | 'suscriptionType' | 'expoPushToken' | 'isActive' | 'createdAt' | 'updatedAt' | 'phoneNumber'> & {
+  phoneNumber?: string | null; // <-- Ahora sí es 100% opcional
+};
 
 
 //Loguear  al usuario
