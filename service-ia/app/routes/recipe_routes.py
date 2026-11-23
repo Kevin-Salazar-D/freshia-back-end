@@ -1,9 +1,10 @@
 # app/routes/recipe_routes.py
 from fastapi import APIRouter, Depends, HTTPException, status
-from google.genai.errors import APIError
-from app.schemas.recipes_schemas import GenerateRecipesRequest, RecipeResponse
-from app.services.recipes_ia_service import RecipeService
+
 from app.dependecies import get_recipe_service
+from app.schemas.recipes_schemas import GenerateRecipesRequest, RecipeResponse
+from app.services.llm.base import LLMProviderError, LLMUnavailableError
+from app.services.recipes_ia_service import RecipeService
 
 router = APIRouter(prefix="/freshia/ia/recipes", tags=["Recetas IA"])
 
@@ -25,13 +26,14 @@ def suggest_recipes(
 
     try:
         return recipe_service.generate_recipes_from_inventory(payload.products)
-    except APIError as api_err:
-        print(f"[Gemini API Error]: {api_err}")
-        if api_err.code == 503:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="El servicio de IA está experimentando alta demanda. Intenta de nuevo en unos momentos.",
-            )
+    except LLMUnavailableError as err:
+        print(f"[LLM Unavailable]: {err}")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="El servicio de IA está experimentando alta demanda. Intenta de nuevo en unos momentos.",
+        )
+    except LLMProviderError as err:
+        print(f"[LLM Provider Error]: {err}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Error de comunicación con el motor de IA.",

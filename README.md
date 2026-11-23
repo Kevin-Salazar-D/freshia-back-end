@@ -42,6 +42,15 @@ Se ha completado la fase inicial de la infraestructura. Actualmente contamos con
   * **Enrutamiento Centralizado:** Exposición y mapeo del endpoint `/freshia/auth/google` hacia el microservicio de autenticación (puerto 4001).
   * **Documentación OpenAPI / Swagger:** Integración completa del esquema de petición (`idToken`), respuestas de éxito (`200`) y códigos de error (`400`, `401`, `500`) en la documentación interactiva del Gateway.
 
+## Versión 3.6.0 (Estable) — 23/11/2026
+### Reconstrucción del módulo de IA
+#### Características Principales
+
+- **Migración del motor de recetas a Groq:** Se sustituyó Gemini por Groq (`openai/gpt-oss-20b`) como proveedor predeterminado para generar recetas estructuradas en JSON con menor latencia y respuestas más consistentes, manteniendo a Gemini disponible como respaldo configurable.
+- **Mejora del motor de reconocimiento visual:** Ampliación del catálogo de visión por computadora (YOLO-World + CLIP) superando los 30 productos alimenticios reconocibles.
+- **Refactorización del módulo LLM (Patrón Provider / Factory):** Se encapsuló la comunicación con los modelos en `app/services/llm/` bajo la interfaz `LLMProvider`, permitiendo cambiar de proveedor (`groq` o `gemini`) o de modelo directamente desde el archivo `.env` sin modificar la lógica de negocio ni las rutas.
+- **Arquitectura limpia con Inyección de Dependencias:** Servicios desacoplados (`RecipeService`, `YouTubeService`, `LLMProvider` y `VisionIAService`) inicializados en el `lifespan` de FastAPI y gestionados de forma centralizada para facilitar el mantenimiento, el manejo genérico de excepciones, las pruebas unitarias y los *mocks*.
+
 # Versión 3.2.0 (Estable) — 11/10/2026
 # Módulo de Generación de Recetas Inteligentes (`service-ia`)
 ## Características Principales

@@ -1,6 +1,6 @@
 # app/schemas/recipes_schemas.py
 from datetime import date
-from typing import List, Optional
+from typing import List, Literal, Optional
 from pydantic import BaseModel, Field
 
 
@@ -28,18 +28,21 @@ class Recipe(BaseModel):
     title: str = Field(..., description="Nombre atractivo y conciso de la receta")
     description: str = Field(..., description="Breve descripción del platillo")
     prepTimeMinutes: int = Field(..., description="Tiempo aproximado de preparación")
-    difficulty: str = Field(..., description="Nivel: Fácil, Medio o Difícil")
+    difficulty: Literal["Fácil", "Medio", "Difícil"] = Field(
+        ...,
+        description="Nivel de dificultad exacto: Fácil, Medio o Difícil"
+    )
     youtubeSearchQuery: str = Field(
         ...,
         description="Término corto de búsqueda para YouTube en español, ej: 'receta salteado jitomate y espinaca'"
     )
     youtubeVideoId: Optional[str] = Field(
         default=None,
-        description="ID del video en YouTube (11 caracteres). Se resuelve en el backend"
+        description="Déjalo siempre en null; el backend lo llena automáticamente."
     )
     rescuedIngredients: List[str] = Field(
-        ...,
-        description="Ingredientes del inventario en riesgo de caducar aprovechados"
+        default_factory=list,
+        description="Ingredientes del inventario en riesgo de caducar aprovechados (lista vacía [] si no hubo urgentes)"
     )
     ingredients: List[RecipeIngredient] = Field(..., description="Lista de ingredientes necesarios")
     instructions: List[str] = Field(..., description="Pasos numerados y concisos")
