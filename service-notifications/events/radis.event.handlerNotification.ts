@@ -93,47 +93,67 @@ class RedisNotificationHandler {
                         return;
                     }
 
-                    let failed = 0;
+                    const validItems = batch.filter(
+                        (item) => item.userId && Array.isArray(item.products) && item.products.length > 0
+                    );
+                    if (validItems.length === 0) return;
+
+                    // 1. Consultar todos los tokens activos en un solo viaje a Redis
+                    const userIds = [...new Set(validItems.map((item) => item.userId))];
+                    const tokensByUser = await this.notificationStore.getTokensByUserIds(userIds);
+
+                    const itemsWithToken = validItems.filter((item) => tokensByUser.has(item.userId));
+                    if (itemsWithToken.length === 0) {
+                        Logger.info(
+                            { messageId: event.messageId, timeOfDay, users: batch.length, sent: 0 },
+                            "[Redis Streams] Ningún usuario del lote tiene alertas activas"
+                        );
+                        return;
+                    }
+
+                    // 2. Reservar marcas de caducidad en lote (omite los ya enviados en reintentos)
+                    const candidateIds = [...new Set(itemsWithToken.map((item) => item.userId))];
+                    const reservedIds = await this.notificationStore.tryMarkExpirySentMany(
+                        candidateIds,
+                        timeOfDay
+                    );
+                    if (reservedIds.length === 0) {
+                        Logger.info(
+                            { messageId: event.messageId, timeOfDay, users: batch.length, sent: 0 },
+                            "[Redis Streams] Todos los avisos del lote ya habían sido enviados"
+                        );
+                        return;
+                    }
+
+                    const reservedSet = new Set(reservedIds);
+                    const itemsToSend = itemsWithToken.filter((item) => reservedSet.has(item.userId));
+
+                    // 3. Enviar notificaciones y recolectar fallos
+                    const failedUserIds: string[] = [];
                     let sent = 0;
 
-                    for (const item of batch) {
-                        // Se declara fuera del try para poder liberarla en el catch
-                        let marked = false;
+                    for (const item of itemsToSend) {
+                        const token = tokensByUser.get(item.userId);
+                        if (!token) continue;
 
                         try {
-                            if (!item.userId || !Array.isArray(item.products) || item.products.length === 0) {
-                                continue;
-                            }
-
-                            // Sin token = alertas apagadas: se omite sin error
-                            const token = await this.notificationStore.getUserToken(item.userId);
-                            if (!token) continue;
-
-                            // Reservamos la marca. Si ya existe, este aviso ya se envió (reintento del lote)
-                            marked = await this.notificationStore.tryMarkExpirySent(item.userId, timeOfDay);
-                            if (!marked) continue;
-
                             await this.notification.sendExpiryNotification(token, item.products, timeOfDay);
                             sent++;
                         } catch (error) {
-                            failed++;
+                            failedUserIds.push(item.userId);
                             Logger.error(
                                 { messageId: event.messageId, userId: item.userId, err: error },
                                 "[Redis Handler] Falló el aviso de caducidad de un usuario"
                             );
-
-                            // Liberamos la marca para que el reintento sí lo vuelva a intentar
-                            if (marked) {
-                                await this.notificationStore
-                                    .clearExpirySent(item.userId, timeOfDay)
-                                    .catch(() => {});
-                            }
                         }
                     }
 
-                    // Si alguno falló, no hay XACK. En el reintento, los ya enviados se saltan por la marca
-                    if (failed > 0) {
-                        throw new Error(`${failed} aviso(s) de caducidad fallaron en el lote`);
+                    // 4. Liberar en lote solo las marcas que fallaron y evitar XACK para que reintente
+                    if (failedUserIds.length > 0) {
+                        await this.notificationStore
+                            .clearExpirySentMany(failedUserIds, timeOfDay)
+                            .catch(() => {});
+                        throw new Error(`${failedUserIds.length} aviso(s) de caducidad fallaron en el lote`);
                     }
 
                     Logger.info(
