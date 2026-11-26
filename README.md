@@ -146,7 +146,6 @@ Se ha completado la fase inicial de la infraestructura. Actualmente contamos con
 
 ### **[BETA 5.0.0]** - 17/09/2026
 **REFACTORIZACION DEL MODULO LOCACION**
-
 * **Transición a borrado definitivo y eliminación en cascada (`LocationStorage`):** Se abandonó el borrado lógico (`status`), aplicando la migración para remover dicha columna de la base de datos y configurando la regla `onDelete: Cascade` en la relación con `ProductUser`, garantizando la limpieza física e íntegra de los productos asociados al eliminar un espacio de almacenamiento.
 
 ### **[BETA 4.6.0]** - 16/09/2026
