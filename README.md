@@ -21,26 +21,8 @@ Se ha completado la fase inicial de la infraestructura. Actualmente contamos con
 * **Gestor de Paquetes:** pnpm
 * **Herramientas:** Pino, Morgan, Swagger UI
 
-# Versión 3.5.0 (Estable) — 13/10/2026 FINAL-PROYECTO
-
-- **Microservicio de Autenticación (`auth-service`)**
-  * **Integración con Google OAuth 2.0:** Incorporación de `google-auth-library` (`OAuth2Client`) para la verificación criptográfica y validación del `idToken` contra el `GOOGLE_WEB_CLIENT_ID`.
-  * **Nuevo Endpoint de Autenticación:** Implementación de la ruta `POST /auth/google` en `AuthRouter` y su respectivo controlador `loginWithGoogle` en `AuthController`.
-  * **Trazabilidad y Seguridad:** Inclusión de encabezados `X-Freshia-User-Id` para rastreo en logs de peticiones y control exhaustivo de excepciones mediante `HttpError`.
-  * **Emisión Unificada de Sesiones:** Generación de JWTs de sesión propios de Freshia con la misma estructura y vigencia que el flujo de autenticación tradicional.
-
-- **Capa de Persistencia y Lógica de Negocio (Prisma / PostgreSQL)**
-  * **Aprovisionamiento Automático de Cuentas:** Detección de usuarios existentes por correo electrónico o registro automático en caso de primer ingreso.
-  * **Compatibilidad de Esquema Relacional:** Generación de contraseñas seguras aleatorias con `bcrypt` y derivación de `username`, `firstName` y `lastName` para cumplir con las restricciones no nulables y límites `@db.VarChar(50)` de la tabla `users`.
-  * **Manejo Seguro de Campos Opcionales:** Ajuste en el tipado de `CreateAccount` para permitir `phoneNumber: null` sin comprometer restricciones de unicidad en la base de datos.
-  * **Sanitización de Respuestas:** Exclusión estricta del campo `password` en el retorno de datos tanto para usuarios existentes como de nuevo ingreso.
-
-- **Arquitectura Basada en Eventos (Redis)**
-  * **Publicación de Ciclo de Vida de Usuario:** Emisión automática del evento `USER_CREATED` con payload `{ id_user }` en el canal `freshia.events` al completar registros federados, manteniendo la consistencia con los microservicios de inventario y notificaciones.
-
-- **API Gateway y Especificación Técnica**
-  * **Enrutamiento Centralizado:** Exposición y mapeo del endpoint `/freshia/auth/google` hacia el microservicio de autenticación (puerto 4001).
-  * **Documentación OpenAPI / Swagger:** Integración completa del esquema de petición (`idToken`), respuestas de éxito (`200`) y códigos de error (`400`, `401`, `500`) en la documentación interactiva del Gateway.
+# Versión 3.7.0 (Estable) — 25/10/2026 FIX REDIS
+- **fix en service-notifcation:** Se arreglo en el codigo el nombre de las funciones que hacia dar error al mandar las notificacioens del usuario.
 
 ## Versión 3.6.0 (Estable) — 23/11/2026
 ### Reconstrucción del módulo de IA
